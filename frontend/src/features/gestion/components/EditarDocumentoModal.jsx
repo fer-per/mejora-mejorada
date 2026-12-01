@@ -5,7 +5,6 @@ import { actualizarDocumento } from '../../../services/gestionApi.js';
 import ModalBase from './ModalBase.jsx';
 
 const FORMULARIO_VACIO = {
-  titulo: '',
   tipologia: '',
   serie: '',
   subserie: '',
@@ -21,7 +20,6 @@ const FORMULARIO_VACIO = {
 
 function formularioDesdeDocumento(documento) {
   return {
-    titulo: documento.titulo ?? '',
     tipologia: documento.tipologia ?? '',
     serie: documento.serie ?? '',
     subserie: documento.subserie ?? '',
@@ -48,7 +46,6 @@ function construirCambios(formulario, original) {
     if (valor !== previo) cambios[campo] = valor === '' ? null : valor;
   };
 
-  if (formulario.titulo.trim() !== original.titulo) cambios.titulo = formulario.titulo.trim();
   if (formulario.tipologia.trim() !== original.tipologia) {
     cambios.tipologia = formulario.tipologia.trim();
   }
@@ -131,8 +128,8 @@ export default function EditarDocumentoModal({ id, onClose, onSaved }) {
     evento.preventDefault();
     if (!documento) return;
     setError('');
-    if (!formulario.titulo.trim() || !formulario.tipologia.trim()) {
-      setError('El título de la unidad y el título/escritura son obligatorios.');
+    if (!formulario.tipologia.trim()) {
+      setError('El título/escritura es obligatorio.');
       return;
     }
 
@@ -191,10 +188,6 @@ export default function EditarDocumentoModal({ id, onClose, onSaved }) {
             </div>
           )}
           <div className="row g-3">
-            <div className="col-12 col-md-8">
-              <label className="form-label filtro-label" htmlFor="edit-titulo">Título de la unidad *</label>
-              <input id="edit-titulo" className="form-control" value={formulario.titulo} onChange={(evento) => actualizarCampo('titulo', evento.target.value)} maxLength={300} required />
-            </div>
             <div className="col-12 col-md-4">
               <label className="form-label filtro-label" htmlFor="edit-tipologia">Título/Escritura *</label>
               <input id="edit-tipologia" className="form-control" value={formulario.tipologia} onChange={(evento) => actualizarCampo('tipologia', evento.target.value)} maxLength={100} required />

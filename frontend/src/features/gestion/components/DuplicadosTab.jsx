@@ -4,10 +4,25 @@ import Avisos from './Avisos.jsx';
 
 const GRUPOS = [
   ['protocolos', 'Protocolos duplicados', (grupo) => `${grupo.fondo} · ${grupo.numero}`],
-  ['escribanos', 'Escribanos duplicados', (grupo) => `${grupo.fondo} · ${grupo.nombreNormalizado}`],
+  ['escribanos', 'Escribanos duplicados', (grupo) => (
+    `${grupo.fondo} · ${grupo.entidades?.[0]?.nombre ?? grupo.nombreNormalizado}`
+  )],
   ['registros', 'Registros duplicados', (grupo) => `${grupo.anio} · ${grupo.protocolo} · ${grupo.numero}`],
-  ['interesados', 'Interesados duplicados', (grupo) => grupo.nombreNormalizado],
+  ['interesados', 'Interesados duplicados', (grupo) => {
+    const nombre = grupo.entidades?.[0]?.nombre ?? grupo.nombreNormalizado;
+    return grupo.documento ? `${nombre} · ${grupo.documento}` : nombre;
+  }],
 ];
+
+function detalleEntidad(entidad) {
+  const partes = [];
+  if (entidad.roles != null) partes.push(`${entidad.roles} vínculo(s)`);
+  if (entidad.anios != null) partes.push(`${entidad.anios} año(s)`);
+  if (entidad.registros != null) partes.push(`${entidad.registros} registro(s)`);
+  if (entidad.protocolos != null) partes.push(`${entidad.protocolos} protocolo(s)`);
+  if (entidad.titulos != null) partes.push(`${entidad.titulos} título(s)`);
+  return partes.join(' · ');
+}
 
 export default function DuplicadosTab({ esAdmin, onFusionar }) {
   const { duplicados, error, recargar } = useDuplicadosGestion();
@@ -21,7 +36,9 @@ export default function DuplicadosTab({ esAdmin, onFusionar }) {
         <div className="resultados-barra">
           <div>
             <p className="resultados-titulo">Detección de duplicados</p>
-            <p className="resultados-subtitulo">Los interesados duplicados se informan para revisión manual.</p>
+            <p className="resultados-subtitulo">
+              Detecte y fusione protocolos, escribanos, registros e interesados duplicados.
+            </p>
           </div>
           <button type="button" className="btn boton-secundario" onClick={recargar}>
             Actualizar
@@ -60,7 +77,7 @@ export default function DuplicadosTab({ esAdmin, onFusionar }) {
                           <th scope="col">Grupo</th>
                           <th scope="col">Cantidad</th>
                           <th scope="col">Entidades</th>
-                          {esAdmin && clave !== 'interesados' && <th scope="col" className="text-end">Acciones</th>}
+                          {esAdmin && <th scope="col" className="text-end">Acciones</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -69,18 +86,30 @@ export default function DuplicadosTab({ esAdmin, onFusionar }) {
                             <td>{describir(grupo)}</td>
                             <td>{grupo.cantidad}</td>
                             <td className="small">
-                              {(grupo.entidades ?? []).map((entidad) => (
-                                <span key={entidad.id} className="me-2">
-                                  #{entidad.id}{entidad.nombre ? ` ${entidad.nombre}` : ''}
-                                </span>
-                              ))}
+                              {(grupo.entidades ?? []).map((entidad) => {
+                                const detalle = detalleEntidad(entidad);
+                                return (
+                                  <span key={entidad.id} className="d-inline-block me-3">
+                                    #{entidad.id}{entidad.nombre ? ` ${entidad.nombre}` : ''}
+                                    {detalle && (
+                                      <span className="text-muted"> ({detalle})</span>
+                                    )}
+                                  </span>
+                                );
+                              })}
                             </td>
-                            {esAdmin && clave !== 'interesados' && (
+                            {esAdmin && (
                               <td className="text-end">
                                 <button
                                   type="button"
                                   className="btn btn-sm boton-secundario"
-                                  onClick={() => onFusionar(clave, grupo.entidades ?? [])}
+                                  onClick={() => onFusionar(
+                                    clave,
+                                    (grupo.entidades ?? []).map((entidad) => ({
+                                      ...entidad,
+                                      etiqueta: `#${entidad.id}${entidad.nombre ? ` ${entidad.nombre}` : ''}`,
+                                    })),
+                                  )}
                                 >
                                   Ir a fusionar
                                 </button>

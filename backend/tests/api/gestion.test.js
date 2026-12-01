@@ -244,6 +244,64 @@ describe('GES — Estructura y fusiones', () => {
 });
 
 describe('GES — Reemplazo de archivo', () => {
+  it('GES-13 fusiona interesados y permite deshacer la fusión', async () => {
+    await consultar(
+      `INSERT INTO interesado (id, nombre, documento) VALUES
+         (990, 'Interesado Origen', 'DOC-990'),
+         (991, 'Interesado Destino', 'DOC-991')`,
+    );
+    await consultar(
+      `INSERT INTO rol_interesado (id_titulo_escritura, id_interesado, rol) VALUES
+         (1, 990, 'TESTIGO'),
+         (2, 990, 'TESTIGO'),
+         (2, 991, 'OTORGANTE')`,
+    );
+
+    const fusion = await conToken(
+      api().post('/api/gestion/fusiones/interesados').send({ origen: 990, destino: 991 }),
+      tokenAdmin,
+    );
+    expect(fusion.status).toBe(200);
+    expect(fusion.body.idOperacion).toBeTruthy();
+
+    const { rows: trasFusion } = await consultar(
+      `SELECT id_titulo_escritura, id_interesado FROM rol_interesado
+        WHERE id_interesado IN (990, 991) ORDER BY id_titulo_escritura, id_interesado`,
+    );
+    expect(trasFusion).toEqual([
+      { id_titulo_escritura: 1, id_interesado: 991 },
+      { id_titulo_escritura: 2, id_interesado: 991 },
+    ]);
+
+    const reversion = await conToken(
+      api().post(`/api/gestion/operaciones/${fusion.body.idOperacion}/revertir`).send({}),
+      tokenAdmin,
+    );
+    expect(reversion.status).toBe(200);
+
+    const { rows: restaurado } = await consultar(
+      'SELECT nombre FROM interesado WHERE id = 990',
+    );
+    expect(restaurado[0]?.nombre).toBe('Interesado Origen');
+
+    const { rows: roles } = await consultar(
+      `SELECT id_titulo_escritura, id_interesado FROM rol_interesado
+        WHERE id_interesado IN (990, 991) ORDER BY id_titulo_escritura, id_interesado`,
+    );
+    expect(roles).toEqual([
+      { id_titulo_escritura: 1, id_interesado: 990 },
+      { id_titulo_escritura: 2, id_interesado: 990 },
+      { id_titulo_escritura: 2, id_interesado: 991 },
+    ]);
+
+    const { rows: reversionHistorial } = await consultar(
+      `SELECT tipo_operacion FROM historial_cambio
+        WHERE id_operacion = $1`,
+      [reversion.body.idOperacion],
+    );
+    expect(reversionHistorial[0]?.tipo_operacion).toBe('REVERSION_FUSION');
+  });
+
   it('GES-12 solo el administrador reemplaza el archivo digital', async () => {
     const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n');
 

@@ -9,9 +9,17 @@ export const TIPOS_ESTRUCTURA = [
   'anios',
   'registros',
   'titulos',
+  'interesados',
 ];
 
-export const TIPOS_FUSION = ['fondos', 'escribanos', 'protocolos', 'anios', 'registros'];
+export const TIPOS_FUSION = [
+  'fondos',
+  'escribanos',
+  'protocolos',
+  'anios',
+  'registros',
+  'interesados',
+];
 
 const aIndefinido = (valor) => {
   if (valor === undefined || valor === null) return undefined;

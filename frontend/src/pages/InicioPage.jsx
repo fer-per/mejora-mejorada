@@ -1,19 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
-import {
-  IconoAlerta,
-  IconoCarpeta,
-  IconoCapas,
-  IconoDocumento,
-  IconoEtiqueta,
-  IconoHistorial,
-  IconoLibro,
-  IconoLista,
-  IconoPersonas,
-  IconoPluma,
-  IconoUsuario,
-} from '../components/Iconos.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { listarAuditoria, listarUsuarios } from '../services/api.js';
 import { obtenerResumenGestion } from '../services/gestionApi.js';
@@ -25,70 +12,92 @@ const ETIQUETA_PERFIL = {
 };
 
 const METRICAS_DOCUMENTALES = [
-  {
-    clave: 'documentos',
-    etiqueta: 'Documentos activos',
-    ayuda: 'Disponibles para consulta en el repositorio',
-    Icono: IconoDocumento,
-    tono: 'vino',
-  },
-  {
-    clave: 'anulados',
-    etiqueta: 'Documentos anulados',
-    ayuda: 'Con anulación lógica registrada',
-    Icono: IconoAlerta,
-    tono: 'alerta',
-  },
-  {
-    clave: 'fondos',
-    etiqueta: 'Fondos',
-    ayuda: 'Instituciones productoras del acervo',
-    Icono: IconoCarpeta,
-    tono: 'dorado',
-  },
-  {
-    clave: 'protocolos',
-    etiqueta: 'Protocolos',
-    ayuda: 'Volúmenes notariales descritos',
-    Icono: IconoCapas,
-    tono: 'vino',
-  },
-  {
-    clave: 'registros',
-    etiqueta: 'Registros',
-    ayuda: 'Unidades documentales organizadas',
-    Icono: IconoLista,
-    tono: 'dorado',
-  },
-  {
-    clave: 'titulos',
-    etiqueta: 'Títulos',
-    ayuda: 'Escrituras y títulos descritos',
-    Icono: IconoEtiqueta,
-    tono: 'verde',
-  },
-  {
-    clave: 'escribanos',
-    etiqueta: 'Escribanos',
-    ayuda: 'Autores de los protocolos',
-    Icono: IconoPluma,
-    tono: 'vino',
-  },
-  {
-    clave: 'interesados',
-    etiqueta: 'Interesados',
-    ayuda: 'Personas vinculadas a las escrituras',
-    Icono: IconoPersonas,
-    tono: 'verde',
-  },
+  { clave: 'documentos', etiqueta: 'Documentos activos' },
+  { clave: 'anulados', etiqueta: 'Documentos anulados' },
+  { clave: 'fondos', etiqueta: 'Fondos' },
+  { clave: 'protocolos', etiqueta: 'Protocolos' },
+  { clave: 'registros', etiqueta: 'Registros' },
+  { clave: 'titulos', etiqueta: 'Títulos' },
+  { clave: 'escribanos', etiqueta: 'Escribanos' },
+  { clave: 'interesados', etiqueta: 'Interesados' },
 ];
+
+const NOMBRES_FEMENINOS = new Set([
+  'ana', 'maria', 'marta', 'carmen', 'lucia', 'laura', 'rosa', 'elena', 'sofia',
+  'paula', 'andrea', 'diana', 'patricia', 'claudia', 'veronica', 'silvia',
+  'gabriela', 'isabel', 'julia', 'lorena', 'monica', 'nancy', 'yolanda',
+  'gloria', 'teresa', 'cristina', 'beatriz', 'mercedes', 'pilar', 'raquel',
+  'sandra', 'sonia', 'susana', 'ximena', 'zulema', 'karina', 'milagros',
+  'nadia', 'noelia', 'olga', 'rebeca', 'rocio', 'sara', 'valeria', 'vanesa',
+  'violeta', 'yesenia', 'luz', 'soledad', 'consuelo', 'rosario', 'piedad',
+  'amparo', 'dolores', 'angeles', 'nieves', 'fatima', 'ines', 'irma', 'elsa',
+  'alicia', 'catalina', 'cecilia', 'estela', 'eva', 'flor', 'griselda',
+  'janet', 'jessica', 'juana', 'lidia', 'lourdes', 'magaly', 'margarita',
+  'maribel', 'marisol', 'miriam', 'nora', 'ruth', 'silvana', 'tatiana',
+  'zoila', 'carla', 'carolina', 'daniela', 'fernanda', 'francisca', 'jimena',
+  'leslie', 'liz', 'marcia', 'melissa', 'nayeli', 'pamela', 'priscila',
+  'reyna', 'romina', 'rosmery', 'roxana', 'sabrina', 'solange', 'tania',
+  'virginia', 'viviana', 'wendy', 'yessica', 'yuliana',
+]);
+
+const ETIQUETAS_ACCION = {
+  INICIO_SESION_EXITOSO: 'Sesión',
+  INICIO_SESION_FALLIDO: 'Sesión',
+  INICIO_SESION_BLOQUEADO: 'Sesión',
+  INICIO_SESION_RECHAZADO: 'Sesión',
+  CIERRE_SESION: 'Sesión',
+  CONSULTA_DETALLE_DOCUMENTO: 'Consulta',
+  CONSULTA_DOCUMENTAL: 'Consulta',
+  CONSULTA_DUPLICADOS: 'Consulta',
+  CONSULTA_ESTRUCTURA: 'Consulta',
+  CONSULTA_GESTION: 'Consulta',
+  VISUALIZACION_DOCUMENTO: 'Consulta',
+  EDICION_DOCUMENTO: 'Edición',
+  EDICION_ESTRUCTURA: 'Edición',
+  EDICION_MASIVA: 'Edición',
+  ANULACION_DOCUMENTO: 'Anulación',
+  RESTAURACION_DOCUMENTO: 'Restauración',
+  REVERSION_DOCUMENTO: 'Reversión',
+  REVERSION_OPERACION: 'Reversión',
+  REEMPLAZO_ARCHIVO: 'Reemplazo',
+  FUSION_ESTRUCTURA: 'Fusión',
+  PREVISUALIZACION_FUSION: 'Fusión',
+  CARGA_MASIVA_METADATOS: 'Carga',
+  CARGA_ARCHIVO_ACERVO: 'Carga',
+  VINCULACION_ARCHIVO_ACERVO: 'Vinculación',
+  CREACION_USUARIO: 'Usuario',
+  ACTUALIZACION_USUARIO: 'Usuario',
+};
 
 const MENSAJE_ERROR = 'No se pudo cargar esta información.';
 
-function formatearFecha(valor) {
+function normalizarNombre(valor) {
+  return String(valor ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function saludoPara(nombre) {
+  const primerNombre = normalizarNombre(nombre).split(/\s+/)[0];
+  return NOMBRES_FEMENINOS.has(primerNombre) ? 'Bienvenida' : 'Bienvenido';
+}
+
+function etiquetaAccion(tipo) {
+  if (!tipo) return 'Acción';
+  if (ETIQUETAS_ACCION[tipo]) return ETIQUETAS_ACCION[tipo];
+  const texto = tipo.replace(/_/g, ' ').toLowerCase();
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function formatearHora(valor) {
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return '';
-  return fecha.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+  return fecha.toLocaleTimeString('es-PE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 }
 
 function formatearFechaHoy() {
@@ -101,36 +110,25 @@ function formatearFechaHoy() {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+function agruparActividad(resultados = []) {
+  const grupos = [];
+  for (const accion of resultados) {
+    const usuario = accion.usuario?.nombreUsuario ?? 'Sistema';
+    const clave = `${usuario}|${accion.tipoAccion ?? ''}|${accion.descripcion}`;
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.clave === clave) {
+      ultimo.repeticiones += 1;
+    } else {
+      grupos.push({ clave, repeticiones: 1, accion });
+    }
+  }
+  return grupos;
+}
+
 function SeccionError({ mensaje }) {
   return (
     <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">
       {mensaje}
-    </div>
-  );
-}
-
-function MetricaDocumental({ metrica, valor }) {
-  const Icono = metrica.Icono;
-  return (
-    <article className={`inicio-metrica-card tono-${metrica.tono}`}>
-      <span className="inicio-metrica-icono" aria-hidden="true">
-        <Icono size={30} />
-      </span>
-      <div className="inicio-metrica-contenido">
-        <span className="inicio-metrica-numero">{valor ?? '—'}</span>
-        <span className="inicio-metrica-etiqueta">{metrica.etiqueta}</span>
-        <span className="inicio-metrica-ayuda">{metrica.ayuda}</span>
-      </div>
-    </article>
-  );
-}
-
-function MetricaUsuario({ numero, etiqueta, detalle, tono }) {
-  return (
-    <div className={`inicio-usuario-card tono-${tono}`}>
-      <span className="inicio-usuario-numero">{numero ?? '—'}</span>
-      <span className="inicio-usuario-etiqueta">{etiqueta}</span>
-      <span className="inicio-usuario-detalle">{detalle}</span>
     </div>
   );
 }
@@ -182,161 +180,136 @@ export default function InicioPage() {
 
   const { cargando, datos, errores } = carga;
   const nombre = usuario?.name || usuario?.nombreUsuario || '';
-
-  const accesos = [
-    {
-      to: '/busqueda',
-      etiqueta: 'Consultar documentos',
-      descripcion: 'Búsqueda simple y avanzada en el repositorio digital.',
-      Icono: IconoLibro,
-    },
-  ];
-  if (puedeGestionar) {
-    accesos.push({
-      to: '/gestion',
-      etiqueta: 'Gestión documental',
-      descripcion: 'Documentos, jerarquía archivística, duplicados e historial.',
-      Icono: IconoDocumento,
-    });
-    accesos.push({
-      to: '/ingesta',
-      etiqueta: 'Ingesta documental',
-      descripcion: 'Registro individual, masivo y vinculación de acervo.',
-      Icono: IconoPluma,
-    });
-  }
-  if (esAdmin) {
-    accesos.push({
-      to: '/usuarios',
-      etiqueta: 'Usuarios',
-      descripcion: 'Cuentas, perfiles, estados y control de acceso.',
-      Icono: IconoUsuario,
-    });
-    accesos.push({
-      to: '/auditoria',
-      etiqueta: 'Auditoría',
-      descripcion: 'Historial de acciones y trazabilidad del sistema.',
-      Icono: IconoHistorial,
-    });
-  }
+  const saludo = nombre ? `${saludoPara(nombre)}, ${nombre}` : 'Sesión activa';
+  const gruposActividad = datos.actividad ? agruparActividad(datos.actividad.resultados) : [];
+  const metricasDestacadas = METRICAS_DOCUMENTALES.filter(
+    (metrica) => metrica.clave === 'documentos' || metrica.clave === 'titulos',
+  );
+  const metricasSecundarias = METRICAS_DOCUMENTALES.filter(
+    (metrica) => metrica.clave !== 'documentos' && metrica.clave !== 'titulos',
+  );
 
   return (
-    <div className="app-fondo">
+    <div className="app-fondo dashboard-fondo">
       <BarraNavegacion />
 
-      <main className="contenedor-busqueda contenedor-ancho contenedor-inicio">
-        <section className="inicio-hero">
-          <div className="inicio-hero-texto">
-            <p className="inicio-hero-etiqueta">Panel principal · {perfil}</p>
-            <h1 className="inicio-hero-titulo">Bienvenido{nombre ? `, ${nombre}` : ''}</h1>
-            <p className="inicio-hero-descripcion">
-              {puedeGestionar
-                ? 'Consulte el estado del acervo documental y acceda a los módulos de trabajo de su perfil.'
-                : 'Acceda al repositorio digital del Archivo Regional de Arequipa para consultar documentos.'}
-            </p>
-          </div>
-          <div className="inicio-hero-lateral">
-            <span className="inicio-hero-rol">{perfil}</span>
-            <span className="inicio-hero-fecha">{formatearFechaHoy()}</span>
-          </div>
-        </section>
-
-        <section className="inicio-seccion" aria-labelledby="inicio-accesos">
-          <div className="inicio-cabecera-seccion">
-            <h2 id="inicio-accesos" className="inicio-subtitulo">Accesos rápidos</h2>
-            <span className="inicio-cabecera-nota">Seleccione un módulo para comenzar</span>
-          </div>
-          <div className="inicio-accesos-grid">
-            {accesos.map((acceso) => {
-              const Icono = acceso.Icono;
-              return (
-                <Link key={acceso.to} to={acceso.to} className="inicio-acceso-card">
-                  <span className="inicio-acceso-icono" aria-hidden="true">
-                    <Icono size={28} />
-                  </span>
-                  <span className="inicio-acceso-contenido">
-                    <span className="inicio-acceso-titulo">{acceso.etiqueta}</span>
-                    <span className="inicio-acceso-descripcion">{acceso.descripcion}</span>
-                  </span>
-                  <span className="inicio-acceso-flecha" aria-hidden="true">→</span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+      <main className="dashboard-panel">
+        <div className="dashboard-contexto">
+          <h1 className="dashboard-contexto-panel">Panel de trabajo</h1>
+          <span className="dashboard-contexto-sep">·</span>
+          <span>{saludo}</span>
+          <span className="dashboard-contexto-sep">·</span>
+          <span>{perfil}</span>
+          <span className="dashboard-contexto-sep">·</span>
+          <span>{formatearFechaHoy()}</span>
+        </div>
 
         {puedeGestionar && (
-          <section className="inicio-seccion" aria-labelledby="inicio-acervo">
-            <div className="inicio-cabecera-seccion">
-              <div>
-                <h2 id="inicio-acervo" className="inicio-subtitulo">Acervo documental</h2>
-                <p className="inicio-cabecera-descripcion">
-                  Cantidad de registros organizados según la jerarquía archivística.
-                </p>
-              </div>
-              <Link to="/gestion" className="inicio-enlace">Administrar acervo →</Link>
+          <section className="dashboard-seccion">
+            <div className="dashboard-seccion-cabecera">
+              <h2 className="dashboard-seccion-titulo">Acervo documental</h2>
+              <Link to="/gestion" className="dashboard-enlace">Administrar acervo</Link>
             </div>
-            {cargando && <p className="text-muted small" role="status">Cargando resumen del acervo...</p>}
+            {cargando && <p className="dashboard-estado" role="status">Cargando resumen...</p>}
             {errores.resumen && <SeccionError mensaje={errores.resumen} />}
             {datos.resumen && (
-              <div className="inicio-metricas-grid">
-                {METRICAS_DOCUMENTALES.map((metrica) => (
-                  <MetricaDocumental
-                    key={metrica.clave}
-                    metrica={metrica}
-                    valor={datos.resumen[metrica.clave]}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="dashboard-destacados">
+                  {metricasDestacadas.map((metrica) => {
+                    const valor = datos.resumen[metrica.clave];
+                    const bajo = valor == null || Number(valor) <= 1;
+                    return (
+                      <div
+                        className={`dashboard-destacado${bajo ? ' bajo' : ''}`}
+                        key={metrica.clave}
+                      >
+                        <span className="dashboard-destacado-valor">{valor ?? '—'}</span>
+                        <span className="dashboard-destacado-etiqueta">{metrica.etiqueta}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="dashboard-indicadores">
+                  {metricasSecundarias.map((metrica) => {
+                    const valor = datos.resumen[metrica.clave];
+                    const bajo = valor == null || Number(valor) <= 1;
+                    return (
+                      <div
+                        className={`dashboard-indicador${bajo ? ' bajo' : ''}`}
+                        key={metrica.clave}
+                      >
+                        <span className="dashboard-indicador-valor">{valor ?? '—'}</span>
+                        <span className="dashboard-indicador-etiqueta">{metrica.etiqueta}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </section>
         )}
 
         {esAdmin && (
-          <div className="inicio-dos-columnas">
-            <section className="inicio-panel" aria-labelledby="inicio-usuarios">
-              <div className="inicio-cabecera-seccion">
-                <h2 id="inicio-usuarios" className="inicio-subtitulo">Usuarios</h2>
-                <Link to="/usuarios" className="inicio-enlace">Gestionar →</Link>
+          <div className="dashboard-columnas">
+            <section className="dashboard-seccion">
+              <div className="dashboard-seccion-cabecera">
+                <h2 className="dashboard-seccion-titulo">Usuarios</h2>
+                <Link to="/usuarios" className="dashboard-enlace">Gestionar</Link>
               </div>
-              {cargando && <p className="text-muted small" role="status">Cargando usuarios...</p>}
+              {cargando && <p className="dashboard-estado" role="status">Cargando usuarios...</p>}
               {errores.usuariosActivos && <SeccionError mensaje={errores.usuariosActivos} />}
               {errores.usuariosInactivos && <SeccionError mensaje={errores.usuariosInactivos} />}
               {(datos.usuariosActivos || datos.usuariosInactivos) && (
-                <div className="inicio-usuarios-grid">
-                  <MetricaUsuario
-                    numero={datos.usuariosActivos?.total}
-                    etiqueta="Usuarios activos"
-                    detalle="Con acceso habilitado al sistema"
-                    tono="verde"
-                  />
-                  <MetricaUsuario
-                    numero={datos.usuariosInactivos?.total}
-                    etiqueta="Usuarios inactivos"
-                    detalle="Cuentas deshabilitadas"
-                    tono="alerta"
-                  />
-                </div>
+                <table className="dashboard-tabla-conteos">
+                  <tbody>
+                    <tr>
+                      <td>Activos</td>
+                      <td
+                        className={`dashboard-conteo-valor${
+                          Number(datos.usuariosActivos?.total) > 1 ? ' destacado' : ' tenue'
+                        }`}
+                      >
+                        {datos.usuariosActivos?.total ?? '—'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Inactivos</td>
+                      <td className="dashboard-conteo-valor tenue">
+                        {datos.usuariosInactivos?.total ?? '—'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               )}
             </section>
 
-            <section className="inicio-panel" aria-labelledby="inicio-actividad">
-              <div className="inicio-cabecera-seccion">
-                <h2 id="inicio-actividad" className="inicio-subtitulo">Actividad reciente</h2>
-                <Link to="/auditoria" className="inicio-enlace">Ver auditoría completa →</Link>
+            <section className="dashboard-seccion dashboard-columna-actividad">
+              <div className="dashboard-seccion-cabecera">
+                <h2 className="dashboard-seccion-titulo">Actividad reciente</h2>
+                <Link to="/auditoria" className="dashboard-enlace">Ver auditoría completa</Link>
               </div>
-              {cargando && <p className="text-muted small" role="status">Cargando actividad...</p>}
+              {cargando && <p className="dashboard-estado" role="status">Cargando actividad...</p>}
               {errores.actividad && <SeccionError mensaje={errores.actividad} />}
-              {datos.actividad && datos.actividad.resultados.length === 0 && (
-                <p className="text-muted small mb-0">Aún no hay acciones registradas.</p>
+              {datos.actividad && gruposActividad.length === 0 && (
+                <p className="dashboard-estado">Sin acciones registradas.</p>
               )}
-              {datos.actividad && datos.actividad.resultados.length > 0 && (
-                <ul className="list-group list-group-flush inicio-actividad-lista">
-                  {datos.actividad.resultados.map((accion) => (
-                    <li key={accion.id} className="list-group-item inicio-actividad-item">
-                      <span className="inicio-actividad-descripcion">{accion.descripcion}</span>
-                      <span className="inicio-actividad-meta">
-                        {accion.usuario?.nombreUsuario ?? 'Sistema'} · {formatearFecha(accion.fechaHora)}
+              {gruposActividad.length > 0 && (
+                <ul className="dashboard-actividad">
+                  {gruposActividad.map((grupo) => (
+                    <li key={grupo.accion.id} className="dashboard-actividad-item">
+                      <span className="dashboard-actividad-hora">{formatearHora(grupo.accion.fechaHora)}</span>
+                      <span className="dashboard-actividad-usuario">
+                        {grupo.accion.usuario?.nombreUsuario ?? 'Sistema'}
+                      </span>
+                      <span
+                        className="dashboard-actividad-tipo"
+                        title={grupo.accion.tipoAccion ?? ''}
+                      >
+                        {etiquetaAccion(grupo.accion.tipoAccion)}
+                      </span>
+                      <span className="dashboard-actividad-accion" title={grupo.accion.descripcion}>
+                        {grupo.accion.descripcion}
+                        {grupo.repeticiones > 1 ? ` (x${grupo.repeticiones})` : ''}
                       </span>
                     </li>
                   ))}

@@ -360,7 +360,6 @@ export default function DocumentosTab({
                     />
                   </th>
                   <th scope="col">Código</th>
-                  <th scope="col">Título</th>
                   <th scope="col">Título/Escritura</th>
                   <th scope="col">Fondo / año</th>
                   <th scope="col">Conservación</th>
@@ -381,7 +380,6 @@ export default function DocumentosTab({
                       />
                     </td>
                     <td className="usuario-codigo">{documento.codigo}</td>
-                    <td>{documento.titulo}</td>
                     <td>{documento.tipologia ?? '—'}</td>
                     <td className="small">{documento.fondo} / {documento.anio ?? '—'}</td>
                     <td>{documento.conservacion ?? '—'}</td>

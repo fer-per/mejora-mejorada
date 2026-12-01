@@ -13,9 +13,17 @@ export const TIPOS_ESTRUCTURA = [
   { id: 'anios', etiqueta: 'Años' },
   { id: 'registros', etiqueta: 'Registros' },
   { id: 'titulos', etiqueta: 'Títulos' },
+  { id: 'interesados', etiqueta: 'Interesados' },
 ];
 
-export const TIPOS_FUSION = ['fondos', 'escribanos', 'protocolos', 'anios', 'registros'];
+export const TIPOS_FUSION = [
+  'fondos',
+  'escribanos',
+  'protocolos',
+  'anios',
+  'registros',
+  'interesados',
+];
 
 export const FILTROS_DOCUMENTOS_INICIALES = {
   texto: '',
@@ -126,6 +134,13 @@ export const COLUMNAS_ESTRUCTURA = {
     ['anio', 'Año'],
     ['protocolo', 'Protocolo'],
     ['registro', 'Registro'],
+    ['documentos', 'Documentos'],
+  ],
+  interesados: [
+    ['id', 'ID'],
+    ['nombre', 'Nombre'],
+    ['documento', 'Documento'],
+    ['roles', 'Vínculos'],
     ['documentos', 'Documentos'],
   ],
 };

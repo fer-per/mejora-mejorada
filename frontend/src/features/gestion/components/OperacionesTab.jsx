@@ -10,12 +10,16 @@ import Avisos from './Avisos.jsx';
 import HistorialModal from './HistorialModal.jsx';
 
 const TIPOS_OPERACION = [
+  ['FUSION', 'Fusión de estructura'],
+  ['REVERSION_FUSION', 'Reversión de fusión'],
   ['EDICION_MASIVA', 'Edición masiva'],
   ['ANULACION', 'Anulación'],
   ['RESTAURACION', 'Restauración'],
   ['REVERSION_OPERACION', 'Reversión'],
   ['REEMPLAZO_ARCHIVO', 'Reemplazo de archivo'],
 ];
+
+const SIN_REVERSION = new Set(['REVERSION_FUSION', 'REEMPLAZO_ARCHIVO']);
 
 export default function OperacionesTab({ onCambio }) {
   const [tipoOperacion, setTipoOperacion] = useState('');
@@ -38,7 +42,11 @@ export default function OperacionesTab({ onCambio }) {
   };
 
   const revertir = async (operacion) => {
-    if (!window.confirm(`¿Revertir la operación ${operacion.idOperacion} (${operacion.documentos} documento(s))?`)) {
+    const esFusion = operacion.tipoOperacion === 'FUSION';
+    const descripcion = esFusion
+      ? 'la fusión y restaurar las entidades originales'
+      : `la operación (${operacion.documentos} documento(s))`;
+    if (!window.confirm(`¿Revertir ${descripcion} ${operacion.idOperacion}?`)) {
       return;
     }
     avisos.limpiar();
@@ -46,7 +54,11 @@ export default function OperacionesTab({ onCambio }) {
       const respuesta = await revertirOperacionGestion(operacion.idOperacion);
       recargar();
       onCambio();
-      avisos.setExito(`Se revirtieron ${respuesta.afectados} documento(s).`);
+      avisos.setExito(
+        esFusion
+          ? 'Se deshizo la fusión y se restauraron las entidades.'
+          : `Se revirtieron ${respuesta.afectados} documento(s).`,
+      );
     } catch (errorApi) {
       avisos.setError(errorApi.message);
     }
@@ -60,7 +72,9 @@ export default function OperacionesTab({ onCambio }) {
         <div className="resultados-barra">
           <div>
             <p className="resultados-titulo">{operaciones.total} operación(es) registradas</p>
-            <p className="resultados-subtitulo">Revierta ediciones masivas y anulaciones de forma controlada.</p>
+            <p className="resultados-subtitulo">
+              Revierta ediciones masivas, anulaciones y fusiones de forma controlada.
+            </p>
           </div>
           <select
             className="form-select filtro-control"
@@ -119,7 +133,7 @@ export default function OperacionesTab({ onCambio }) {
                         <button type="button" className="btn btn-sm boton-secundario" onClick={() => verDetalle(operacion.idOperacion)}>
                           Detalle
                         </button>
-                        {operacion.tipoOperacion !== 'FUSION' && (
+                        {!SIN_REVERSION.has(operacion.tipoOperacion) && (
                           <button type="button" className="btn btn-sm boton-peligro" onClick={() => revertir(operacion)}>
                             Revertir
                           </button>

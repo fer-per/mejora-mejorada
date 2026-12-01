@@ -604,7 +604,6 @@ function agregarFilaEjemplo(hoja, fondo) {
     'Salón 1, estante A, caja 3',
     '1848-03-14',
     'Bueno',
-    'Actas de cabildo',
     'Reparto de aguas',
     'Testimonio del Cabildo de Arequipa sobre el reparto de aguas de la majada.',
     'cabildo, aguas, majada',
@@ -633,7 +632,6 @@ export async function descargarPlantilla(fondos = []) {
     'Data tópica',
     'Fecha de producción',
     'Conservación',
-    'Serie',
     'Subserie',
     'Alcance y contenido',
     'Descriptores',
@@ -651,7 +649,7 @@ export async function descargarPlantilla(fondos = []) {
   hoja.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
   hoja.getRow(1).height = 26;
 
-  const anchos = [6, 36, 30, 14, 8, 14, 44, 12, 28, 16, 12, 24, 22, 48, 30, 36, 28];
+  const anchos = [6, 36, 30, 14, 8, 14, 44, 12, 28, 16, 12, 22, 48, 30, 36, 28];
   anchos.forEach((ancho, indice) => {
     hoja.getColumn(indice + 1).width = ancho;
   });
