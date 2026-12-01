@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { IconoDocumento, IconoHistorial, IconoLibro, IconoSalir, IconoUsuario } from './Iconos.jsx';
+import { IconoDocumento, IconoHistorial, IconoInicio, IconoLibro, IconoSalir, IconoUsuario } from './Iconos.jsx';
 
 const ETIQUETA_PERFIL = {
   admin: 'Administrador',
@@ -11,7 +11,13 @@ const ETIQUETA_PERFIL = {
 export default function BarraNavegacion() {
   const { usuario, cerrarSesion } = useAuth();
 
-  const enlaces = [{ to: '/busqueda', etiqueta: 'Consulta', icono: <IconoLibro size={15} /> }];
+  const esExterno = usuario?.role === 'viewer';
+
+  const enlaces = [];
+  if (!esExterno) {
+    enlaces.push({ to: '/inicio', etiqueta: 'Inicio', icono: <IconoInicio size={15} /> });
+  }
+  enlaces.push({ to: '/busqueda', etiqueta: 'Consulta', icono: <IconoLibro size={15} /> });
   if (usuario?.role === 'admin' || usuario?.role === 'archivero') {
     enlaces.push({ to: '/gestion', etiqueta: 'Gestión', icono: <IconoDocumento size={15} /> });
     enlaces.push({ to: '/ingesta', etiqueta: 'Ingesta', icono: <IconoDocumento size={15} /> });

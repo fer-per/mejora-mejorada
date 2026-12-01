@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Resultados de la encuesta de usabilidad SUS del sistema SIARC-ARA.">
+  <title>Resultados SUS | SIARC-ARA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-contenido">
+      <div>
+        <p class="marca">SIARC-ARA</p>
+        <h1>Resultados de usabilidad SUS</h1>
+        <p class="subtitulo">Panel de análisis · Archivo Regional de Arequipa</p>
+      </div>
+      <a class="boton secundario" href="index.html">Ir a la encuesta</a>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="tarjeta controles">
+      <div class="grupo-controles">
+        <span class="etiqueta-control">Fuente de datos:</span>
+        <button type="button" id="btn-fuente-local" class="boton-chip activo">Respuestas locales</button>
+        <button type="button" id="btn-fuente-sim" class="boton-chip">Simulación (10)</button>
+      </div>
+      <div class="grupo-controles">
+        <button type="button" id="btn-exportar" class="boton secundario">Exportar respuestas (CSV)</button>
+        <button type="button" id="btn-exportar-resumen" class="boton secundario">Exportar resumen (CSV)</button>
+        <button type="button" id="btn-imprimir" class="boton secundario">Imprimir / PDF</button>
+        <button type="button" id="btn-borrar" class="boton peligro">Borrar datos locales</button>
+      </div>
+    </section>
+
+    <div id="banner-simulacion" class="aviso aviso-simulacion" hidden>
+      <strong>Datos simulados.</strong> Esta vista usa 10 respuestas sintéticas para probar
+      el cálculo y el formato. No son respuestas reales ni evidencia empírica para la tesis.
+    </div>
+
+    <section id="sin-datos" class="tarjeta vacio" hidden>
+      <h2>No hay respuestas locales todavía</h2>
+      <p>
+        Puede aplicar la encuesta y luego volver a esta página, o cargar la simulación
+        para ver cómo se presentan los resultados.
+      </p>
+      <div class="acciones">
+        <a class="boton" href="index.html">Responder la encuesta</a>
+        <button type="button" id="btn-cargar-sim" class="boton secundario">Ver simulación de 10 personas</button>
+      </div>
+    </section>
+
+    <div id="panel-resultados" hidden>
+      <section class="tarjeta">
+        <div class="encabezado-resultados">
+          <div>
+            <h2>Resumen general</h2>
+            <p id="fuente-actual" class="nota"></p>
+          </div>
+          <span id="res-valoracion" class="insignia-grande"></span>
+        </div>
+
+        <div class="tarjetas-resumen">
+          <div class="metrica">
+            <span class="metrica-etiqueta">Participantes</span>
+            <strong id="res-n">—</strong>
+          </div>
+          <div class="metrica">
+            <span class="metrica-etiqueta">Media SUS</span>
+            <strong id="res-media">—</strong>
+          </div>
+          <div class="metrica">
+            <span class="metrica-etiqueta">Mediana</span>
+            <strong id="res-mediana">—</strong>
+          </div>
+          <div class="metrica">
+            <span class="metrica-etiqueta">Desviación estándar</span>
+            <strong id="res-de">—</strong>
+          </div>
+          <div class="metrica">
+            <span class="metrica-etiqueta">IC 95 %</span>
+            <strong id="res-ic">—</strong>
+          </div>
+          <div class="metrica">
+            <span class="metrica-etiqueta">Alfa de Cronbach</span>
+            <strong id="res-alfa">—</strong>
+          </div>
+        </div>
+
+        <p class="nota">
+          Interpretación: ≥ 85 excelente (A); 68–84,9 bueno (B); 50–67,9 aceptable (C);
+          &lt; 50 deficiente (D). El puntaje SUS no es un porcentaje: es una escala de 0 a 100.
+        </p>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Puntajes por participante</h2>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Perfil</th>
+                <th>Dispositivo</th>
+                <th>Fecha</th>
+                <th class="numero">Puntaje SUS</th>
+                <th>Valoración</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-participantes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Distribución de puntajes</h2>
+        <p class="nota">
+          Cada barra representa el puntaje SUS de un participante. Las líneas punteadas
+          marcan la media de referencia (68) y el umbral de excelencia (85).
+        </p>
+        <div id="grafico" class="grafico"></div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Análisis por ítem</h2>
+        <p class="nota">
+          Los ítems impares son positivos y los pares negativos. La «media ajustada»
+          convierte cada respuesta a la contribución SUS (0–4), de modo que un valor
+          más alto siempre indica mejor usabilidad.
+        </p>
+        <div class="tabla-scroll">
+          <table class="tabla tabla-items">
+            <thead>
+              <tr>
+                <th>N.º</th>
+                <th>Afirmación</th>
+                <th>Tipo</th>
+                <th class="numero">Media (1–5)</th>
+                <th class="numero">DE</th>
+                <th class="numero">Media ajustada (0–4)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-items"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta" id="seccion-comentarios" hidden>
+        <h2>Comentarios registrados</h2>
+        <div id="comentarios" class="comentarios"></div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Nota metodológica</h2>
+        <p>
+          La SUS es un instrumento de 10 ítems con escala Likert de 5 puntos. Se calcula
+          con la fórmula de Brooke (1996): a los ítems impares se les resta 1; a los pares
+          se les resta su valor de 5; se suman las contribuciones (0–40) y se multiplica
+          por 2,5 para obtener un puntaje de 0 a 100. La consistencia interna se estima con
+          el alfa de Cronbach sobre los ítems ya invertidos.
+        </p>
+        <p>
+          Con 10 participantes, los resultados son descriptivos y no permiten generalizar
+          a toda la población del Archivo Regional de Arequipa. El intervalo de confianza
+          al 95 % se calcula con la distribución t de Student.
+        </p>
+        <p class="referencias">
+          Brooke, J. (1996). SUS: A “quick and dirty” usability scale. En <em>Usability
+          Evaluation in Industry</em> (pp. 189–194). Taylor &amp; Francis.<br>
+          Sevilla-González, M. del R., et al. (2020). Spanish version of the System
+          Usability Scale for the assessment of electronic tools. <em>JMIR Human Factors</em>,
+          7(4), e21161. https://doi.org/10.2196/21161
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>SIARC-ARA · Encuesta SUS · Archivo Regional de Arequipa · 2026</p>
+      <p id="nota-pie"></p>
+    </div>
+  </footer>
+
+  <script src="assets/sus.js"></script>
+  <script src="assets/datos-simulados.js"></script>
+  <script src="assets/resultados.js"></script>
+</body>
+</html>

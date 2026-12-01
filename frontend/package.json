@@ -17,6 +17,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
     "bootstrap": "^5.3.8",
     "exceljs": "^4.4.0",
     "jszip": "^3.10.2",

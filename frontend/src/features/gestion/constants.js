@@ -19,7 +19,12 @@ export const TIPOS_FUSION = ['fondos', 'escribanos', 'protocolos', 'anios', 'reg
 
 export const FILTROS_DOCUMENTOS_INICIALES = {
   texto: '',
+  fondo: '',
+  serie: '',
+  tipologia: '',
   conservacion: '',
+  fecha_desde: '',
+  fecha_hasta: '',
   estado: 'activos',
   orden: 'fecha',
 };

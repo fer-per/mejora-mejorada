@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   IconoBuscar,
   IconoDocumento,
+  IconoFiltro,
   IconoHistorial,
 } from '../../../components/Iconos.jsx';
+import { obtenerCatalogos } from '../../../services/api.js';
 import {
   anularDocumento,
   listarHistorialDocumento,
@@ -29,6 +31,12 @@ export default function DocumentosTab({
 }) {
   const [entrada, setEntrada] = useState('');
   const [filtros, setFiltros] = useState(FILTROS_DOCUMENTOS_INICIALES);
+  const [catalogos, setCatalogos] = useState({
+    fondos: [],
+    series: [],
+    tipologias: [],
+    conservaciones: [],
+  });
   const [pagina, setPagina] = useState(1);
   const [seleccion, setSeleccion] = useState([]);
   const [documentoEditando, setDocumentoEditando] = useState(() => documentoInicial);
@@ -46,6 +54,24 @@ export default function DocumentosTab({
   useEffect(() => {
     if (documentoInicial) setDocumentoEditando(documentoInicial);
   }, [documentoInicial]);
+
+  useEffect(() => {
+    let activo = true;
+    obtenerCatalogos()
+      .then((datos) => {
+        if (!activo) return;
+        setCatalogos({
+          fondos: datos.fondos ?? [],
+          series: datos.series ?? [],
+          tipologias: datos.tipologias ?? [],
+          conservaciones: datos.conservaciones ?? [],
+        });
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   useEffect(() => {
     setSeleccion([]);
@@ -129,6 +155,10 @@ export default function DocumentosTab({
     }
   };
 
+  const opcionesConservacion = catalogos.conservaciones.length > 0
+    ? catalogos.conservaciones
+    : ['Bueno', 'Regular', 'Malo'];
+
   return (
     <>
       <Avisos error={avisos.error || errorCarga} exito={avisos.exito} />
@@ -136,7 +166,7 @@ export default function DocumentosTab({
       <section className="panel-busqueda">
         <form className="row g-3 align-items-end" onSubmit={aplicarFiltros}>
           <div className="col-12 col-lg-4">
-            <label htmlFor="gestion-texto" className="form-label filtro-label">Buscar</label>
+            <label htmlFor="gestion-texto" className="form-label filtro-label">Texto libre</label>
             <div className="buscador-input">
               <IconoBuscar size={17} />
               <input
@@ -150,8 +180,59 @@ export default function DocumentosTab({
               />
             </div>
           </div>
-          <div className="col-6 col-lg-2">
-            <label htmlFor="gestion-conservacion" className="form-label filtro-label">Conservación</label>
+          <div className="col-12 col-md-6 col-lg-4">
+            <label htmlFor="gestion-fondo" className="form-label filtro-label">Fondo</label>
+            <select
+              id="gestion-fondo"
+              className="form-select filtro-control"
+              value={filtros.fondo}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, fondo: evento.target.value });
+              }}
+            >
+              <option value="">Todos los fondos</option>
+              {catalogos.fondos.map((fondo) => (
+                <option key={fondo.id} value={fondo.id}>{fondo.denominacion}</option>
+              ))}
+            </select>
+          </div>
+          <div className="col-12 col-md-6 col-lg-4">
+            <label htmlFor="gestion-serie" className="form-label filtro-label">Serie documental</label>
+            <select
+              id="gestion-serie"
+              className="form-select filtro-control"
+              value={filtros.serie}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, serie: evento.target.value });
+              }}
+            >
+              <option value="">Todas las series</option>
+              {catalogos.series.map((serie) => (
+                <option key={serie} value={serie}>{serie}</option>
+              ))}
+            </select>
+          </div>
+          <div className="col-12 col-md-6 col-lg-3">
+            <label htmlFor="gestion-tipologia" className="form-label filtro-label">Título/Escritura</label>
+            <select
+              id="gestion-tipologia"
+              className="form-select filtro-control"
+              value={filtros.tipologia}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, tipologia: evento.target.value });
+              }}
+            >
+              <option value="">Todos</option>
+              {catalogos.tipologias.map((tipologia) => (
+                <option key={tipologia} value={tipologia}>{tipologia}</option>
+              ))}
+            </select>
+          </div>
+          <div className="col-12 col-md-6 col-lg-3">
+            <label htmlFor="gestion-conservacion" className="form-label filtro-label">Estado de conservación</label>
             <select
               id="gestion-conservacion"
               className="form-select filtro-control"
@@ -161,13 +242,13 @@ export default function DocumentosTab({
                 setFiltros({ ...filtros, conservacion: evento.target.value });
               }}
             >
-              <option value="">Todas</option>
-              <option value="Bueno">Bueno</option>
-              <option value="Regular">Regular</option>
-              <option value="Malo">Malo</option>
+              <option value="">Todos los estados</option>
+              {opcionesConservacion.map((estado) => (
+                <option key={estado} value={estado}>{estado}</option>
+              ))}
             </select>
           </div>
-          <div className="col-6 col-lg-2">
+          <div className="col-6 col-lg-3">
             <label htmlFor="gestion-estado" className="form-label filtro-label">Estado</label>
             <select
               id="gestion-estado"
@@ -183,7 +264,7 @@ export default function DocumentosTab({
               <option value="todos">Todos</option>
             </select>
           </div>
-          <div className="col-6 col-lg-2">
+          <div className="col-6 col-lg-3">
             <label htmlFor="gestion-orden" className="form-label filtro-label">Orden</label>
             <select
               id="gestion-orden"
@@ -200,10 +281,38 @@ export default function DocumentosTab({
               <option value="relevancia">Relevancia</option>
             </select>
           </div>
-          <div className="col-12 col-lg-2 d-flex gap-2 justify-content-end">
-            <button type="button" className="btn boton-secundario" onClick={limpiarFiltros}>Limpiar</button>
+          <div className="col-12 col-md-6 col-lg-3">
+            <label htmlFor="gestion-fecha-desde" className="form-label filtro-label">Fecha desde</label>
+            <input
+              id="gestion-fecha-desde"
+              type="date"
+              className="form-control filtro-control"
+              value={filtros.fecha_desde}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, fecha_desde: evento.target.value });
+              }}
+            />
+          </div>
+          <div className="col-12 col-md-6 col-lg-3">
+            <label htmlFor="gestion-fecha-hasta" className="form-label filtro-label">Fecha hasta</label>
+            <input
+              id="gestion-fecha-hasta"
+              type="date"
+              className="form-control filtro-control"
+              value={filtros.fecha_hasta}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, fecha_hasta: evento.target.value });
+              }}
+            />
+          </div>
+          <div className="col-12 col-lg-6 d-flex gap-2 justify-content-end">
+            <button type="button" className="btn boton-secundario" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
             <button type="submit" className="btn boton-buscar boton-compacto">
-              <IconoBuscar size={15} /> Buscar
+              <IconoFiltro size={15} /> Aplicar filtros
             </button>
           </div>
         </form>

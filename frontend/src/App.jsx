@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
+const InicioPage = lazy(() => import('./pages/InicioPage.jsx'));
 const BusquedaPage = lazy(() => import('./pages/BusquedaPage.jsx'));
 const IngestaPage = lazy(() => import('./pages/IngestaPage.jsx'));
 const UsuariosPage = lazy(() => import('./pages/UsuariosPage.jsx'));
@@ -20,9 +21,17 @@ function RutaPorPerfil({ perfiles, children }) {
   return perfiles.includes(usuario.role) ? children : <Navigate to="/busqueda" replace />;
 }
 
+function RutaInicio() {
+  const { usuario } = useAuth();
+  if (!usuario) return <Navigate to="/login" replace />;
+  if (usuario.role === 'viewer') return <Navigate to="/busqueda" replace />;
+  return <InicioPage />;
+}
+
 function Inicio() {
   const { usuario } = useAuth();
-  return <Navigate to={usuario ? '/busqueda' : '/login'} replace />;
+  if (!usuario) return <Navigate to="/login" replace />;
+  return <Navigate to={usuario.role === 'viewer' ? '/busqueda' : '/inicio'} replace />;
 }
 
 export default function App() {
@@ -38,6 +47,10 @@ export default function App() {
         >
           <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/inicio"
+            element={<RutaInicio />}
+          />
           <Route
             path="/busqueda"
             element={

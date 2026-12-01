@@ -3,6 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { IconoOjo, IconoUsuario } from '../components/Iconos.jsx';
 
+// Las cuentas demo solo se muestran en desarrollo (o si VITE_MOSTRAR_CUENTAS_DEMO=true).
+// En producción no deben aparecer credenciales en la interfaz ni en el bundle.
+const MOSTRAR_CUENTAS_DEMO = import.meta.env.DEV || import.meta.env.VITE_MOSTRAR_CUENTAS_DEMO === 'true';
+
 const CUENTAS_DEMO = [
   { username: 'anaquispe', password: 'Admin123!', rol: 'Administrador' },
   { username: 'lmamani', password: 'Archivo123!', rol: 'Archivista' },
@@ -18,15 +22,17 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario) return <Navigate to="/busqueda" replace />;
+  if (usuario) {
+    return <Navigate to={usuario.role === 'viewer' ? '/busqueda' : '/inicio'} replace />;
+  }
 
   const enviar = async (evento) => {
     evento.preventDefault();
     setError('');
     setEnviando(true);
     try {
-      await iniciarSesion(nombreUsuario.trim(), contrasena);
-      navegar('/busqueda', { replace: true });
+      const sesion = await iniciarSesion(nombreUsuario.trim(), contrasena);
+      navegar(sesion?.role === 'viewer' ? '/busqueda' : '/inicio', { replace: true });
     } catch (errorApi) {
       setError(errorApi.message);
     } finally {
@@ -42,9 +48,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-orb login-orb-uno" />
-      <div className="login-orb login-orb-dos" />
-
       <div className="login-card">
         <div className="login-brand">
           <img src="/marcas/logo-ara.png" alt="Archivo Regional de Arequipa" className="login-logo" />
@@ -117,30 +120,32 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="login-demo mt-4">
-          <div className="login-demo-cabecera">
-            <IconoUsuario size={14} />
-            <span>Accesos de prueba del piloto</span>
+        {MOSTRAR_CUENTAS_DEMO && (
+          <div className="login-demo mt-4">
+            <div className="login-demo-cabecera">
+              <IconoUsuario size={14} />
+              <span>Accesos de prueba del piloto</span>
+            </div>
+            <div className="d-grid gap-2">
+              {CUENTAS_DEMO.map((cuenta) => (
+                <button
+                  key={cuenta.username}
+                  type="button"
+                  className="login-demo-item"
+                  onClick={() => completarDemo(cuenta)}
+                >
+                  <span className="login-demo-usuario">{cuenta.username}</span>
+                  <span className="login-demo-clave">{cuenta.password}</span>
+                  <span className="login-demo-rol">{cuenta.rol}</span>
+                </button>
+              ))}
+            </div>
+            <p className="login-demo-nota">
+              Seleccione una cuenta para completar el formulario. Tras cinco intentos fallidos la cuenta se bloquea por
+              15 minutos.
+            </p>
           </div>
-          <div className="d-grid gap-2">
-            {CUENTAS_DEMO.map((cuenta) => (
-              <button
-                key={cuenta.username}
-                type="button"
-                className="login-demo-item"
-                onClick={() => completarDemo(cuenta)}
-              >
-                <span className="login-demo-usuario">{cuenta.username}</span>
-                <span className="login-demo-clave">{cuenta.password}</span>
-                <span className="login-demo-rol">{cuenta.rol}</span>
-              </button>
-            ))}
-          </div>
-          <p className="login-demo-nota">
-            Seleccione una cuenta para completar el formulario. Tras cinco intentos fallidos la cuenta se bloquea por
-            15 minutos.
-          </p>
-        </div>
+        )}
       </div>
 
       <p className="login-pie">Piloto académico · Sistema de consultas documentarias ARA · 2026</p>

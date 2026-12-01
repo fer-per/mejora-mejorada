@@ -18,14 +18,23 @@ function Dato({ etiqueta, valor }) {
   );
 }
 
-export default function PanelDetalle({ documento, cargando, onCerrar }) {
+export default function PanelDetalle({
+  documento,
+  cargando,
+  onCerrar,
+  vista = 'completo',
+}) {
   const navigate = useNavigate();
   const { usuario } = useAuth();
   const puedeEditar = usuario?.role === 'admin' || usuario?.role === 'archivero';
+  const esVisor = vista === 'visor';
+  const esDescripcion = vista === 'descripcion';
+  const mostrarVisor = esVisor || vista === 'completo';
+  const mostrarDescripcion = esDescripcion || vista === 'completo';
 
   if (cargando) {
     return (
-      <aside className="panel-detalle panel-detalle-vacio">
+      <aside className={`panel-detalle panel-detalle-vacio panel-detalle-${vista}`}>
         <div className="spinner-border text-secondary" role="status" />
         <p>Cargando ficha descriptiva...</p>
       </aside>
@@ -33,29 +42,55 @@ export default function PanelDetalle({ documento, cargando, onCerrar }) {
   }
 
   if (!documento) {
+    const titulo = esVisor
+      ? 'Vista del documento'
+      : esDescripcion
+        ? 'Descripción archivística'
+        : 'Ficha descriptiva';
+    const texto = esVisor
+      ? 'Seleccione un documento de los resultados para abrir su visor digital.'
+      : 'Seleccione un documento de los resultados para revisar sus metadatos normalizados.';
+    const Icono = esVisor ? IconoImagen : IconoDocumento;
+
     return (
-      <aside className="panel-detalle panel-detalle-vacio">
+      <aside className={`panel-detalle panel-detalle-vacio panel-detalle-${vista}`}>
         <div className="panel-vacio-icono">
-          <IconoDocumento size={30} />
+          <Icono size={30} />
         </div>
-        <h3>Ficha descriptiva</h3>
-        <p>Seleccione un documento de los resultados para revisar sus metadatos y la imagen digitalizada.</p>
+        <h3>{titulo}</h3>
+        <p>{texto}</p>
       </aside>
     );
   }
 
-  return (
-    <aside className="panel-detalle">
-      <div className="panel-detalle-cabecera">
-        <div>
-          <p className="panel-detalle-codigo">{documento.codigo}</p>
-          <h3 className="panel-detalle-titulo">{documento.titulo}</h3>
-        </div>
-        <button type="button" className="panel-cerrar" onClick={onCerrar} aria-label="Cerrar ficha">
-          <IconoCerrar />
-        </button>
-      </div>
+  const clasePanel = [
+    'panel-detalle',
+    esVisor ? 'panel-detalle-visor' : '',
+    esDescripcion ? 'panel-detalle-descripcion' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
+  const datos = (
+    <>
+      <Dato etiqueta="Fondo" valor={documento.fondo} />
+      <Dato etiqueta="Escribano/Notario" valor={documento.escribano} />
+      <Dato etiqueta="Serie" valor={documento.serie} />
+      <Dato etiqueta="Título/Escritura" valor={documento.tipo} />
+      <Dato etiqueta="Fecha" valor={formatearFecha(documento.fecha)} />
+      <Dato etiqueta="Data tópica" valor={documento.lugar} />
+      <Dato etiqueta="Nro. de folios" valor={documento.folios} />
+      <Dato
+        etiqueta="Protocolo / registro"
+        valor={documento.protocolo ? `${documento.protocolo} / ${documento.registro}` : documento.registro}
+      />
+      <Dato etiqueta="Conservación" valor={documento.conservacion} />
+      <Dato etiqueta="Formato" valor={documento.formato} />
+    </>
+  );
+
+  const seccionVisor = (
+    <>
       {puedeEditar && !documento.anulado && (
         <div className="panel-acciones">
           <button
@@ -84,22 +119,19 @@ export default function PanelDetalle({ documento, cargando, onCerrar }) {
           <span className="panel-nota">Registro disponible solo en soporte físico.</span>
         </div>
       )}
+    </>
+  );
 
-      <section className="panel-seccion">
-        <h4>Descripción archivística</h4>
-        <div className="datos-grid">
-          <Dato etiqueta="Fondo" valor={documento.fondo} />
-          <Dato etiqueta="Escribano/Notario" valor={documento.escribano} />
-          <Dato etiqueta="Serie" valor={documento.serie} />
-          <Dato etiqueta="Título/Escritura" valor={documento.tipo} />
-          <Dato etiqueta="Fecha" valor={formatearFecha(documento.fecha)} />
-          <Dato etiqueta="Data tópica" valor={documento.lugar} />
-          <Dato etiqueta="Nro. de folios" valor={documento.folios} />
-          <Dato etiqueta="Protocolo / registro" valor={documento.protocolo ? `${documento.protocolo} / ${documento.registro}` : documento.registro} />
-          <Dato etiqueta="Conservación" valor={documento.conservacion} />
-          <Dato etiqueta="Formato" valor={documento.formato} />
-        </div>
-      </section>
+  const seccionDescripcion = (
+    <>
+      {esDescripcion ? (
+        <div className="datos-grid">{datos}</div>
+      ) : (
+        <section className="panel-seccion">
+          <h4>Descripción archivística</h4>
+          <div className="datos-grid">{datos}</div>
+        </section>
+      )}
 
       <section className="panel-seccion">
         <h4>Alcance y contenido</h4>
@@ -130,6 +162,27 @@ export default function PanelDetalle({ documento, cargando, onCerrar }) {
           </ul>
         </section>
       )}
+    </>
+  );
+
+  return (
+    <aside className={clasePanel}>
+      <div className="panel-detalle-cabecera">
+        <div>
+          <p className="panel-detalle-codigo">{documento.codigo}</p>
+          <h3 className="panel-detalle-titulo">
+            {esDescripcion ? 'Descripción archivística' : documento.titulo}
+          </h3>
+        </div>
+        {mostrarVisor && (
+          <button type="button" className="panel-cerrar" onClick={onCerrar} aria-label="Cerrar ficha">
+            <IconoCerrar />
+          </button>
+        )}
+      </div>
+
+      {mostrarVisor && seccionVisor}
+      {mostrarDescripcion && seccionDescripcion}
     </aside>
   );
 }

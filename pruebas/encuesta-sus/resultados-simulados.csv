@@ -1,0 +1,11 @@
+﻿id;perfil;dispositivo;fecha;item1;item2;item3;item4;item5;item6;item7;item8;item9;item10;puntaje_sus;valoracion;grado;comentario;tipo
+P01;Archivista;Computadora;2026-11-20;5;1;5;2;4;2;4;1;4;1;87.50;Excelente;A;"La búsqueda por palabras clave fue rápida; el visor PDF/A se abrió sin descargar.";SIMULACION
+P02;Archivista;Computadora;2026-11-20;4;2;4;2;4;2;4;1;5;2;80.00;Bueno;B;Me costó ubicar la opción de búsqueda avanzada al inicio, pero luego fue clara.;SIMULACION
+P03;Usuario externo (investigador);Laptop;2026-11-21;4;2;3;3;4;1;4;3;4;1;72.50;Bueno;B;"Los filtros por fondo y fecha me permitieron acotar la búsqueda; el visor TIFF tardó en el celular.";SIMULACION
+P04;Administrador;Computadora;2026-11-21;5;1;4;1;5;2;4;1;5;2;90.00;Excelente;A;"La gestión de usuarios y la auditoría son claras; el menú es ordenado.";SIMULACION
+P05;Usuario externo (abogado);Celular;2026-11-22;3;3;4;2;4;2;4;2;4;3;67.50;Aceptable;C;"Los mensajes de error son comprensibles; el texto del visor es pequeño en el celular.";SIMULACION
+P06;Archivista;Computadora;2026-11-22;5;2;4;1;4;1;4;2;4;2;82.50;Bueno;B;La ingesta es sencilla, aunque me gustaría ver una vista previa antes de confirmar.;SIMULACION
+P07;Usuario externo (estudiante);Celular;2026-11-23;5;2;4;2;4;2;4;2;4;2;77.50;Bueno;B;Encontré lo que buscaba, pero no sabía qué significaba «serie».;SIMULACION
+P08;Administrador;Laptop;2026-11-23;5;1;5;1;5;1;4;1;5;2;95.00;Excelente;A;"El panel de administración es completo; la carga masiva ahorra tiempo.";SIMULACION
+P09;Archivista;Computadora;2026-11-23;5;1;4;2;3;3;3;2;4;3;70.00;Bueno;B;"Me confundí entre fondo y serie; necesité apoyo la primera vez.";SIMULACION
+P10;Usuario externo (historiador);Laptop;2026-11-24;5;1;4;2;4;1;5;2;4;2;85.00;Excelente;A;"El visor y la ficha descriptiva son útiles para la investigación; faltan miniaturas en algunos documentos.";SIMULACION

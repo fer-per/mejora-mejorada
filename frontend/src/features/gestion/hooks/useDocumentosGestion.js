@@ -23,7 +23,12 @@ export function useDocumentosGestion({ filtros, pagina, porPagina = 15 }) {
     setError('');
     listarDocumentosGestion({
       texto: filtros.texto,
+      fondo: filtros.fondo,
+      serie: filtros.serie,
+      tipologia: filtros.tipologia,
       conservacion: filtros.conservacion,
+      fecha_desde: filtros.fecha_desde,
+      fecha_hasta: filtros.fecha_hasta,
       solo_anulados: filtros.estado === 'anulados',
       incluir_anulados: filtros.estado === 'todos',
       orden: filtros.orden,

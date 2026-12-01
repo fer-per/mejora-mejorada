@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encuesta de usabilidad SUS del sistema SIARC-ARA del Archivo Regional de Arequipa.">
+  <title>Encuesta de usabilidad SUS | SIARC-ARA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-contenido">
+      <div>
+        <p class="marca">SIARC-ARA</p>
+        <h1>Encuesta de usabilidad</h1>
+        <p class="subtitulo">Archivo Regional de Arequipa · Sistema Informático para la Automatización de Registros y Consultas</p>
+      </div>
+      <a class="boton secundario" href="resultados.html">Ver resultados</a>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="tarjeta intro">
+      <h2>Su opinión sobre el sistema</h2>
+      <p>
+        Esta encuesta aplica la <strong>System Usability Scale (SUS)</strong>, un instrumento
+        estándar de 10 preguntas para medir la usabilidad percibida de un sistema.
+        Para esta encuesta, la palabra <em>herramienta</em> se refiere al sistema
+        <strong>SIARC-ARA</strong>.
+      </p>
+      <div class="aviso">
+        <strong>Cómo responder:</strong> hágalo inmediatamente después de usar el sistema,
+        sin consultar con otras personas. Marque una opción por pregunta. No hay respuestas
+        correctas o incorrectas. Tiempo estimado: 3 minutos.
+      </div>
+      <p class="nota">
+        La encuesta es anónima: no se solicita nombre, documento ni correo. El código de
+        participante sirve solo para identificar la respuesta.
+      </p>
+    </section>
+
+    <form id="form-sus" novalidate>
+      <section class="tarjeta">
+        <h2>Datos de la participación</h2>
+        <div class="grid-datos">
+          <label>
+            Código de participante
+            <input id="participante" name="participante" type="text" maxlength="20"
+                   placeholder="Ej. P01" autocomplete="off">
+            <small>Si se deja vacío, se genera uno automáticamente.</small>
+          </label>
+          <label>
+            Perfil
+            <select id="perfil" name="perfil" required>
+              <option value="">Seleccione…</option>
+              <option>Archivista</option>
+              <option>Administrador</option>
+              <option>Usuario externo (investigador)</option>
+              <option>Usuario externo (abogado)</option>
+              <option>Usuario externo (estudiante)</option>
+              <option>Usuario externo (historiador)</option>
+              <option>Otro</option>
+            </select>
+          </label>
+          <label>
+            Dispositivo utilizado
+            <select id="dispositivo" name="dispositivo" required>
+              <option value="">Seleccione…</option>
+              <option>Computadora</option>
+              <option>Laptop</option>
+              <option>Tablet</option>
+              <option>Celular</option>
+            </select>
+          </label>
+          <label>
+            Fecha
+            <input id="fecha" name="fecha" type="date" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <div class="encabezado-items">
+          <div>
+            <h2>Cuestionario SUS</h2>
+            <p class="nota">Indique su grado de acuerdo con cada afirmación.</p>
+          </div>
+          <span id="progreso" class="progreso" aria-live="polite">0 / 10 respondidas</span>
+        </div>
+
+        <div class="anclas" aria-hidden="true">
+          <span>1 = Totalmente en desacuerdo</span>
+          <span>5 = Totalmente de acuerdo</span>
+        </div>
+
+        <div id="items" class="items"></div>
+
+        <label class="campo-comentario">
+          Comentario u observación (opcional)
+          <textarea id="comentario" name="comentario" rows="3" maxlength="500"
+                    placeholder="¿Qué funcionó bien? ¿Qué debería mejorar?"></textarea>
+        </label>
+      </section>
+
+      <section class="tarjeta">
+        <label class="consentimiento">
+          <input id="consentimiento" type="checkbox" required>
+          <span>
+            Acepto participar de forma voluntaria y anónima. Autorizo que mis respuestas
+            se usen únicamente con fines académicos para evaluar la usabilidad del SIARC-ARA.
+          </span>
+        </label>
+
+        <p id="mensaje-error" class="error" role="alert" hidden></p>
+
+        <div class="acciones">
+          <button type="submit" class="boton">Enviar respuesta</button>
+          <a class="boton secundario" href="resultados.html">Ver resultados agregados</a>
+        </div>
+      </section>
+    </form>
+
+    <section id="resultado" class="tarjeta resultado" hidden aria-live="polite">
+      <div class="resultado-icono" aria-hidden="true">✓</div>
+      <h2>Respuesta registrada</h2>
+      <p>Gracias por participar. Su respuesta se guardó de forma anónima en este navegador.</p>
+      <div class="puntaje-circulo">
+        <strong id="puntaje-valor">—</strong><span>/ 100</span>
+      </div>
+      <p id="puntaje-valoracion" class="valoracion"></p>
+      <p class="nota">
+        El puntaje SUS se calcula con la fórmula de Brooke (1996): se ajustan los ítems
+        positivos y negativos, se suman las contribuciones y se multiplica por 2,5.
+      </p>
+      <div class="acciones">
+        <a class="boton" href="resultados.html">Ver resultados agregados</a>
+        <button type="button" id="btn-otra" class="boton secundario">Registrar otra respuesta</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>
+        Instrumento: J. Brooke, «SUS: A “Quick and Dirty” Usability Scale», 1996.
+        Adaptación al español: Sevilla-González et al., JMIR Human Factors, 2020.
+      </p>
+      <p>SIARC-ARA · Archivo Regional de Arequipa · 2026</p>
+    </div>
+  </footer>
+
+  <script src="assets/sus.js"></script>
+  <script src="assets/encuesta.js"></script>
+</body>
+</html>

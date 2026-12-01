@@ -112,7 +112,7 @@ export default function BusquedaPage() {
     try {
       const ficha = await obtenerDocumento(resumen.id);
       setSeleccionado(ficha);
-      if (window.innerWidth < 992) {
+      if (window.innerWidth < 1200) {
         setTimeout(() => detalleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }
     } catch (errorApi) {
@@ -345,8 +345,8 @@ export default function BusquedaPage() {
           </div>
         )}
 
-        <div className="row g-4 mt-1">
-          <div className="col-12 col-lg-7">
+        <div className="row g-4 mt-1 fila-consulta-tres">
+          <div className="col-12 col-xl-4">
             <section className="panel-resultados">
               <div className="resultados-barra">
                 <div>
@@ -438,8 +438,18 @@ export default function BusquedaPage() {
             </section>
           </div>
 
-          <div className="col-12 col-lg-5" ref={detalleRef}>
+          <div className="col-12 col-xl-4" ref={detalleRef}>
             <PanelDetalle
+              vista="visor"
+              documento={seleccionado}
+              cargando={cargandoDetalle}
+              onCerrar={() => setSeleccionado(null)}
+            />
+          </div>
+
+          <div className="col-12 col-xl-4">
+            <PanelDetalle
+              vista="descripcion"
               documento={seleccionado}
               cargando={cargandoDetalle}
               onCerrar={() => setSeleccionado(null)}
