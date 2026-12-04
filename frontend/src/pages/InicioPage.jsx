@@ -1,26 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
+import {
+  IconoCarpeta,
+  IconoDocumento,
+  IconoGrafico,
+  IconoHistorial,
+  IconoLibro,
+  IconoLista,
+  IconoUsuario,
+} from '../components/Iconos.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { listarAuditoria, listarUsuarios } from '../services/api.js';
-import { obtenerResumenGestion } from '../services/gestionApi.js';
-
-const ETIQUETA_PERFIL = {
-  admin: 'Administrador',
-  archivero: 'Archivista',
-  viewer: 'Usuario externo',
-};
-
-const METRICAS_DOCUMENTALES = [
-  { clave: 'documentos', etiqueta: 'Documentos activos' },
-  { clave: 'anulados', etiqueta: 'Documentos anulados' },
-  { clave: 'fondos', etiqueta: 'Fondos' },
-  { clave: 'protocolos', etiqueta: 'Protocolos' },
-  { clave: 'registros', etiqueta: 'Registros' },
-  { clave: 'titulos', etiqueta: 'Títulos' },
-  { clave: 'escribanos', etiqueta: 'Escribanos' },
-  { clave: 'interesados', etiqueta: 'Interesados' },
-];
+import { obtenerDashboard } from '../features/dashboard/api.js';
+import {
+  BarraConservacion,
+  BarrasHorizontales,
+  GraficoArea,
+  GraficoBarras,
+  GraficoDonut,
+} from '../features/dashboard/components/Graficos.jsx';
+import {
+  formatearFechaHora,
+  formatearFechaHoy,
+  formatearHora,
+  formatearNumero,
+  porcentaje,
+} from '../features/dashboard/utils.js';
 
 const NOMBRES_FEMENINOS = new Set([
   'ana', 'maria', 'marta', 'carmen', 'lucia', 'laura', 'rosa', 'elena', 'sofia',
@@ -69,8 +74,6 @@ const ETIQUETAS_ACCION = {
   ACTUALIZACION_USUARIO: 'Usuario',
 };
 
-const MENSAJE_ERROR = 'No se pudo cargar esta información.';
-
 function normalizarNombre(valor) {
   return String(valor ?? '')
     .normalize('NFD')
@@ -90,45 +93,48 @@ function etiquetaAccion(tipo) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-function formatearHora(valor) {
-  const fecha = new Date(valor);
-  if (Number.isNaN(fecha.getTime())) return '';
-  return fecha.toLocaleTimeString('es-PE', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
-function formatearFechaHoy() {
-  const texto = new Date().toLocaleDateString('es-PE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
-
-function agruparActividad(resultados = []) {
-  const grupos = [];
-  for (const accion of resultados) {
-    const usuario = accion.usuario?.nombreUsuario ?? 'Sistema';
-    const clave = `${usuario}|${accion.tipoAccion ?? ''}|${accion.descripcion}`;
-    const ultimo = grupos[grupos.length - 1];
-    if (ultimo && ultimo.clave === clave) {
-      ultimo.repeticiones += 1;
-    } else {
-      grupos.push({ clave, repeticiones: 1, accion });
-    }
-  }
-  return grupos;
-}
-
-function SeccionError({ mensaje }) {
+function Medidor({ valor, maximo = 100, texto, tono = 'vino' }) {
+  const proporcion = maximo > 0 ? Math.min((Number(valor) / Number(maximo)) * 100, 100) : 0;
   return (
-    <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">
-      {mensaje}
+    <div className={`dash-medidor tono-${tono}`}>
+      <div className="dash-medidor-pista">
+        <span style={{ width: `${proporcion}%` }} />
+      </div>
+      {texto && <span className="dash-medidor-texto">{texto}</span>}
+    </div>
+  );
+}
+
+function TarjetaKpi({ icono, etiqueta, valor, detalle, tono }) {
+  return (
+    <article className={`dash-kpi dash-kpi-${tono}`}>
+      <div className="dash-kpi-cabecera">
+        <span className="dash-kpi-icono">{icono}</span>
+        <span className="dash-kpi-etiqueta">{etiqueta}</span>
+      </div>
+      <strong className="dash-kpi-valor">{formatearNumero(valor)}</strong>
+      {detalle && <span className="dash-kpi-detalle">{detalle}</span>}
+    </article>
+  );
+}
+
+function Tarjeta({ titulo, extra, children, className = '' }) {
+  return (
+    <article className={`dash-card ${className}`}>
+      <header className="dash-card-cabecera">
+        <h2>{titulo}</h2>
+        {extra && <span className="dash-card-extra">{extra}</span>}
+      </header>
+      <div className="dash-card-cuerpo">{children}</div>
+    </article>
+  );
+}
+
+function Cargando() {
+  return (
+    <div className="dash-cargando" role="status">
+      <span className="dash-spinner" />
+      Cargando panel de control...
     </div>
   );
 }
@@ -137,186 +143,333 @@ export default function InicioPage() {
   const { usuario } = useAuth();
   const rol = usuario?.role;
   const esAdmin = rol === 'admin';
-  const puedeGestionar = esAdmin || rol === 'archivero';
-  const perfil = ETIQUETA_PERFIL[rol] ?? usuario?.perfil ?? '';
+  const nombre = (usuario?.nombres || usuario?.name || usuario?.nombreUsuario || '')
+    .replace(/\bSIARC\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-  const [carga, setCarga] = useState({ cargando: true, datos: {}, errores: {} });
+  const [estado, setEstado] = useState({
+    cargando: true,
+    actualizando: false,
+    datos: null,
+    error: null,
+    actualizado: null,
+  });
+  const montado = useRef(true);
 
   useEffect(() => {
-    let activo = true;
-    const tareas = {};
-
-    if (puedeGestionar) {
-      tareas.resumen = obtenerResumenGestion();
-    }
-    if (esAdmin) {
-      tareas.usuariosActivos = listarUsuarios({ estado: 'ACTIVO', porPagina: 1 });
-      tareas.usuariosInactivos = listarUsuarios({ estado: 'INACTIVO', porPagina: 1 });
-      tareas.actividad = listarAuditoria({ porPagina: 5 });
-    }
-
-    const claves = Object.keys(tareas);
-    setCarga({ cargando: true, datos: {}, errores: {} });
-
-    Promise.allSettled(Object.values(tareas)).then((resultados) => {
-      if (!activo) return;
-      const datos = {};
-      const errores = {};
-      resultados.forEach((resultado, indice) => {
-        const clave = claves[indice];
-        if (resultado.status === 'fulfilled') {
-          datos[clave] = resultado.value;
-        } else {
-          errores[clave] = resultado.reason?.message || MENSAJE_ERROR;
-        }
-      });
-      setCarga({ cargando: false, datos, errores });
-    });
-
+    montado.current = true;
     return () => {
-      activo = false;
+      montado.current = false;
     };
-  }, [esAdmin, puedeGestionar]);
+  }, []);
 
-  const { cargando, datos, errores } = carga;
-  const nombre = usuario?.name || usuario?.nombreUsuario || '';
+  const cargar = useCallback(async (refresco = false) => {
+    setEstado((previo) => ({
+      ...previo,
+      cargando: !previo.datos,
+      actualizando: refresco && Boolean(previo.datos),
+    }));
+    try {
+      const datos = await obtenerDashboard();
+      if (!montado.current) return;
+      setEstado({
+        cargando: false,
+        actualizando: false,
+        datos,
+        error: null,
+        actualizado: new Date(),
+      });
+    } catch (error) {
+      if (!montado.current) return;
+      setEstado((previo) => ({
+        ...previo,
+        cargando: false,
+        actualizando: false,
+        error: error.message || 'No se pudo cargar el panel de control.',
+      }));
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+    const intervalo = setInterval(() => cargar(true), 60_000);
+    return () => clearInterval(intervalo);
+  }, [cargar]);
+
+  const { cargando, datos, error, actualizado } = estado;
+  const acervo = datos?.acervo;
+  const distribuciones = datos?.distribuciones;
+  const usuarios = datos?.usuarios;
+  const actividad = datos?.actividad;
+
   const saludo = nombre ? `${saludoPara(nombre)}, ${nombre}` : 'Sesión activa';
-  const gruposActividad = datos.actividad ? agruparActividad(datos.actividad.resultados) : [];
-  const metricasDestacadas = METRICAS_DOCUMENTALES.filter(
-    (metrica) => metrica.clave === 'documentos' || metrica.clave === 'titulos',
-  );
-  const metricasSecundarias = METRICAS_DOCUMENTALES.filter(
-    (metrica) => metrica.clave !== 'documentos' && metrica.clave !== 'titulos',
+  const rangoAnios =
+    acervo?.desde && acervo?.hasta
+      ? `${String(acervo.desde).slice(0, 4)} – ${String(acervo.hasta).slice(0, 4)}`
+      : 'Sin rango registrado';
+
+  const kpis = acervo
+    ? [
+        {
+          clave: 'documentos',
+          icono: <IconoDocumento size={18} />,
+          etiqueta: 'Documentos activos',
+          valor: acervo.documentos,
+          detalle: `${formatearNumero(acervo.digitalizados)} digitalizados · ${formatearNumero(acervo.sinArchivo)} sin archivo`,
+          tono: 'vino',
+        },
+        {
+          clave: 'titulos',
+          icono: <IconoLibro size={18} />,
+          etiqueta: 'Títulos de escritura',
+          valor: acervo.titulos,
+          detalle: `${formatearNumero(acervo.interesados)} interesados vinculados`,
+          tono: 'dorado',
+        },
+        {
+          clave: 'fondos',
+          icono: <IconoCarpeta size={18} />,
+          etiqueta: 'Fondos documentales',
+          valor: acervo.fondos,
+          detalle: `${formatearNumero(acervo.repositorios)} repositorios · ${formatearNumero(acervo.escribanos)} escribanos`,
+          tono: 'verde',
+        },
+        {
+          clave: 'registros',
+          icono: <IconoLista size={18} />,
+          etiqueta: 'Registros',
+          valor: acervo.registros,
+          detalle: `${formatearNumero(acervo.protocolos)} protocolos · ${formatearNumero(acervo.anios)} años`,
+          tono: 'azul',
+        },
+      ]
+    : [];
+
+  const totalConservacion = (distribuciones?.porConservacion ?? []).reduce(
+    (acumulado, fila) => acumulado + Number(fila.total || 0),
+    0,
   );
 
   return (
-    <div className="app-fondo dashboard-fondo">
+    <div className="app-fondo">
       <BarraNavegacion />
 
-      <main className="dashboard-panel">
-        <div className="dashboard-contexto">
-          <h1 className="dashboard-contexto-panel">Panel de trabajo</h1>
-          <span className="dashboard-contexto-sep">·</span>
-          <span>{saludo}</span>
-          <span className="dashboard-contexto-sep">·</span>
-          <span>{perfil}</span>
-          <span className="dashboard-contexto-sep">·</span>
-          <span>{formatearFechaHoy()}</span>
-        </div>
+      <main className="dash-panel">
+        <header className="dash-cabecera">
+          <div className="dash-cabecera-texto">
+            <span className="dash-eyebrow">
+              <IconoGrafico size={14} />
+              Panel de control
+            </span>
+            <h1>{saludo}</h1>
+            <p>{formatearFechaHoy()}</p>
+          </div>
+        </header>
 
-        {puedeGestionar && (
-          <section className="dashboard-seccion">
-            <div className="dashboard-seccion-cabecera">
-              <h2 className="dashboard-seccion-titulo">Acervo documental</h2>
-              <Link to="/gestion" className="dashboard-enlace">Administrar acervo</Link>
-            </div>
-            {cargando && <p className="dashboard-estado" role="status">Cargando resumen...</p>}
-            {errores.resumen && <SeccionError mensaje={errores.resumen} />}
-            {datos.resumen && (
-              <>
-                <div className="dashboard-destacados">
-                  {metricasDestacadas.map((metrica) => {
-                    const valor = datos.resumen[metrica.clave];
-                    const bajo = valor == null || Number(valor) <= 1;
-                    return (
-                      <div
-                        className={`dashboard-destacado${bajo ? ' bajo' : ''}`}
-                        key={metrica.clave}
-                      >
-                        <span className="dashboard-destacado-valor">{valor ?? '—'}</span>
-                        <span className="dashboard-destacado-etiqueta">{metrica.etiqueta}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="dashboard-indicadores">
-                  {metricasSecundarias.map((metrica) => {
-                    const valor = datos.resumen[metrica.clave];
-                    const bajo = valor == null || Number(valor) <= 1;
-                    return (
-                      <div
-                        className={`dashboard-indicador${bajo ? ' bajo' : ''}`}
-                        key={metrica.clave}
-                      >
-                        <span className="dashboard-indicador-valor">{valor ?? '—'}</span>
-                        <span className="dashboard-indicador-etiqueta">{metrica.etiqueta}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </section>
+        {error && (
+          <div className="dash-alerta" role="alert">
+            {error}
+          </div>
         )}
 
-        {esAdmin && (
-          <div className="dashboard-columnas">
-            <section className="dashboard-seccion">
-              <div className="dashboard-seccion-cabecera">
-                <h2 className="dashboard-seccion-titulo">Usuarios</h2>
-                <Link to="/usuarios" className="dashboard-enlace">Gestionar</Link>
+        {cargando && !datos && <Cargando />}
+
+        {datos && (
+          <>
+            <section className="dash-kpis" aria-label="Indicadores principales">
+              {kpis.map((kpi) => (
+                <TarjetaKpi key={kpi.clave} {...kpi} />
+              ))}
+            </section>
+
+            <section className="dash-tira" aria-label="Indicadores secundarios">
+              <div>
+                <span>Digitalizados</span>
+                <strong>
+                  {formatearNumero(acervo.digitalizados)}
+                  <small>{porcentaje(acervo.documentos, acervo.digitalizados)}%</small>
+                </strong>
               </div>
-              {cargando && <p className="dashboard-estado" role="status">Cargando usuarios...</p>}
-              {errores.usuariosActivos && <SeccionError mensaje={errores.usuariosActivos} />}
-              {errores.usuariosInactivos && <SeccionError mensaje={errores.usuariosInactivos} />}
-              {(datos.usuariosActivos || datos.usuariosInactivos) && (
-                <table className="dashboard-tabla-conteos">
-                  <tbody>
-                    <tr>
-                      <td>Activos</td>
-                      <td
-                        className={`dashboard-conteo-valor${
-                          Number(datos.usuariosActivos?.total) > 1 ? ' destacado' : ' tenue'
-                        }`}
-                      >
-                        {datos.usuariosActivos?.total ?? '—'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Inactivos</td>
-                      <td className="dashboard-conteo-valor tenue">
-                        {datos.usuariosInactivos?.total ?? '—'}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div>
+                <span>Anulados</span>
+                <strong>{formatearNumero(acervo.anulados)}</strong>
+              </div>
+              <div>
+                <span>Cambios registrados</span>
+                <strong>{formatearNumero(acervo.cambios)}</strong>
+              </div>
+              <div>
+                <span>Rango documental</span>
+                <strong>{rangoAnios}</strong>
+              </div>
+              {usuarios && (
+                <div>
+                  <span>Sesiones activas</span>
+                  <strong>{formatearNumero(usuarios.sesionesActivas)}</strong>
+                </div>
               )}
             </section>
 
-            <section className="dashboard-seccion dashboard-columna-actividad">
-              <div className="dashboard-seccion-cabecera">
-                <h2 className="dashboard-seccion-titulo">Actividad reciente</h2>
-                <Link to="/auditoria" className="dashboard-enlace">Ver auditoría completa</Link>
-              </div>
-              {cargando && <p className="dashboard-estado" role="status">Cargando actividad...</p>}
-              {errores.actividad && <SeccionError mensaje={errores.actividad} />}
-              {datos.actividad && gruposActividad.length === 0 && (
-                <p className="dashboard-estado">Sin acciones registradas.</p>
-              )}
-              {gruposActividad.length > 0 && (
-                <ul className="dashboard-actividad">
-                  {gruposActividad.map((grupo) => (
-                    <li key={grupo.accion.id} className="dashboard-actividad-item">
-                      <span className="dashboard-actividad-hora">{formatearHora(grupo.accion.fechaHora)}</span>
-                      <span className="dashboard-actividad-usuario">
-                        {grupo.accion.usuario?.nombreUsuario ?? 'Sistema'}
-                      </span>
-                      <span
-                        className="dashboard-actividad-tipo"
-                        title={grupo.accion.tipoAccion ?? ''}
-                      >
-                        {etiquetaAccion(grupo.accion.tipoAccion)}
-                      </span>
-                      <span className="dashboard-actividad-accion" title={grupo.accion.descripcion}>
-                        {grupo.accion.descripcion}
-                        {grupo.repeticiones > 1 ? ` (x${grupo.repeticiones})` : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <section className="dash-grid" aria-label="Gráficos del acervo">
+              <Tarjeta
+                titulo="Documentos por año"
+                extra={rangoAnios}
+                className="dash-card-ancho"
+              >
+                <GraficoBarras
+                  datos={distribuciones.porAnio.map((fila) => ({
+                    etiqueta: String(fila.anio),
+                    valor: fila.total,
+                  }))}
+                />
+              </Tarjeta>
+
+              <Tarjeta titulo="Tipología documental" extra="Documentos activos">
+                <GraficoDonut datos={distribuciones.porTipologia} />
+              </Tarjeta>
+
+              <Tarjeta
+                titulo="Estado de conservación"
+                extra={`${formatearNumero(totalConservacion)} documentos`}
+              >
+                <BarraConservacion datos={distribuciones.porConservacion} />
+              </Tarjeta>
+
+              <Tarjeta titulo="Ingresos de los últimos 12 meses" className="dash-card-ancho">
+                <GraficoArea datos={distribuciones.ingresosPorMes} />
+              </Tarjeta>
+
+              <Tarjeta
+                titulo="Fondos documentales"
+                extra="Top por documentos"
+                className="dash-card-medio"
+              >
+                <BarrasHorizontales
+                  datos={distribuciones.porFondo}
+                  vacio="Sin fondos con documentos vinculados."
+                />
+              </Tarjeta>
+
+              <Tarjeta titulo="Series documentales" extra="Top por documentos">
+                <BarrasHorizontales
+                  datos={distribuciones.porSerie}
+                  vacio="Sin series registradas."
+                />
+              </Tarjeta>
             </section>
-          </div>
+
+            {esAdmin && (actividad || usuarios) && (
+              <section className="dash-grid dash-grid-inferior" aria-label="Resumen administrativo">
+                {actividad && (
+                  <Tarjeta
+                    titulo="Actividad reciente"
+                    extra={
+                      <>
+                        <IconoHistorial size={13} /> {formatearNumero(actividad.hoy)} acciones hoy
+                      </>
+                    }
+                  >
+                    <div className="dash-actividad-resumen">
+                      <div>
+                        <span>Acciones hoy</span>
+                        <strong>{formatearNumero(actividad.hoy)}</strong>
+                      </div>
+                      <div>
+                        <span>Últimos 7 días</span>
+                        <strong>{formatearNumero(actividad.semana)}</strong>
+                      </div>
+                      <div>
+                        <span>Inicios de sesión hoy</span>
+                        <strong>{formatearNumero(actividad.sesionesHoy)}</strong>
+                      </div>
+                      <div className={actividad.fallosHoy > 0 ? 'dash-alerta-numero' : ''}>
+                        <span>Intentos fallidos hoy</span>
+                        <strong>{formatearNumero(actividad.fallosHoy)}</strong>
+                      </div>
+                    </div>
+
+                    {actividad.reciente.length === 0 ? (
+                      <p className="dash-vacio">Sin acciones registradas.</p>
+                    ) : (
+                      <ul className="dash-actividad">
+                        {actividad.reciente.map((accion) => (
+                          <li key={accion.id}>
+                            <span className="dash-actividad-hora">
+                              {formatearHora(accion.fechaHora)}
+                              <small>{formatearFechaHora(accion.fechaHora)}</small>
+                            </span>
+                            <span className="dash-actividad-usuario">
+                              {accion.usuario?.nombreUsuario ?? 'Sistema'}
+                            </span>
+                            <span className="dash-actividad-tipo" title={accion.tipoAccion ?? ''}>
+                              {etiquetaAccion(accion.tipoAccion)}
+                            </span>
+                            <span className="dash-actividad-descripcion" title={accion.descripcion}>
+                              {accion.descripcion}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <Link to="/auditoria" className="dash-enlace">
+                      Ver auditoría completa
+                    </Link>
+                  </Tarjeta>
+                )}
+
+                {usuarios && (
+                  <Tarjeta titulo="Usuarios" extra={`${usuarios.total} en total`}>
+                    <div className="dash-usuarios-resumen">
+                      <div>
+                        <span>Activos</span>
+                        <strong>{formatearNumero(usuarios.activos)}</strong>
+                      </div>
+                      <div>
+                        <span>Inactivos</span>
+                        <strong>{formatearNumero(usuarios.inactivos)}</strong>
+                      </div>
+                      <div>
+                        <span>Bloqueados</span>
+                        <strong>{formatearNumero(usuarios.bloqueados)}</strong>
+                      </div>
+                      <div>
+                        <span>Sesiones</span>
+                        <strong>{formatearNumero(usuarios.sesionesActivas)}</strong>
+                      </div>
+                    </div>
+                    <ul className="dash-perfiles">
+                      {usuarios.porPerfil.map((fila) => (
+                        <li key={fila.etiqueta}>
+                          <IconoUsuario size={14} />
+                          <span>{fila.etiqueta.replace(/_/g, ' ').toLowerCase()}</span>
+                          <strong>{formatearNumero(fila.total)}</strong>
+                          <Medidor
+                            valor={fila.total}
+                            maximo={usuarios.total}
+                            tono="vino"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                    <Link to="/usuarios" className="dash-enlace">
+                      Gestionar usuarios
+                    </Link>
+                  </Tarjeta>
+                )}
+              </section>
+            )}
+
+            <footer className="dash-pie">
+              <span>
+                {actualizado
+                  ? `Actualizado a las ${formatearHora(actualizado.toISOString())}`
+                  : 'Panel de control'}
+              </span>
+              <span>Los indicadores se actualizan automáticamente cada 60 segundos.</span>
+            </footer>
+          </>
         )}
       </main>
     </div>

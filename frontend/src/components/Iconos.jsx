@@ -1,8 +1,11 @@
 import {
   ArrowDownTrayIcon,
+  ArrowPathIcon,
   ArrowRightOnRectangleIcon,
   ArrowUpTrayIcon,
   BookOpenIcon,
+  ChartBarIcon,
+  CircleStackIcon,
   ClockIcon,
   DocumentTextIcon,
   ExclamationTriangleIcon,
@@ -16,6 +19,8 @@ import {
   PencilSquareIcon,
   PhotoIcon,
   RectangleStackIcon,
+  ServerStackIcon,
+  ShieldCheckIcon,
   TagIcon,
   UserIcon,
   UsersIcon,
@@ -55,6 +60,11 @@ export const IconoEtiqueta = crearIcono(TagIcon, 18);
 export const IconoPluma = crearIcono(PencilSquareIcon, 18);
 export const IconoPersonas = crearIcono(UsersIcon, 18);
 export const IconoAlerta = crearIcono(ExclamationTriangleIcon, 18);
+export const IconoActualizar = crearIcono(ArrowPathIcon, 16);
+export const IconoBaseDatos = crearIcono(CircleStackIcon, 18);
+export const IconoServidor = crearIcono(ServerStackIcon, 18);
+export const IconoGrafico = crearIcono(ChartBarIcon, 18);
+export const IconoSeguridad = crearIcono(ShieldCheckIcon, 18);
 
 export function IconoOjo({ size = 18, oculto = false, ...props }) {
   const Componente = oculto ? EyeSlashIcon : EyeIcon;
