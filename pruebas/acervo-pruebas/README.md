@@ -11,8 +11,11 @@ Datos e imágenes **solo para esta máquina**. Reproducen el catálogo
   en `Imagenes-pruebas-doc/`, organizados en la jerarquía de 11 niveles:
 
   ```
-  acervo-pruebas/<siglo>/<fondo>/<escribano>/<año>/<protocolo>/<registro>/<tipología>/<mes>/<interesado>/<archivo>.pdf
+  acervo-pruebas/<siglo>/<fondo>/<escribano>/<año>/<protocolo>/<registro>/<tipología>/<mes>/<primer interesado>/<segundo interesado>.pdf
   ```
+
+  El nombre del PDF usa el segundo interesado del documento (si no existe, usa el
+  primero).
 
 - `storage/repositorio/miniaturas-pruebas/`: miniaturas PNG usadas por la
   consulta documental.

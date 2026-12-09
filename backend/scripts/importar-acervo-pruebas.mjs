@@ -43,6 +43,12 @@ function normalizarConservacion(valor) {
   return 'Bueno';
 }
 
+function nombreArchivoPdf(doc) {
+  const interesados = doc.interesados?.length ? doc.interesados : ['SIN INTERESADO'];
+  const nombre = interesados[1] ?? interesados[0];
+  return `${limpiarSegmento(nombre, 'SIN INTERESADO')}.pdf`;
+}
+
 function rutaDocumento(doc) {
   return [
     RAIZ_ACERVO,
@@ -55,7 +61,7 @@ function rutaDocumento(doc) {
     limpiarSegmento(doc.tipo),
     limpiarSegmento(doc.mesNombre ?? `${String(doc.mes).padStart(2, '0')}. ${MESES[doc.mes - 1]}`),
     limpiarSegmento(doc.interesados?.[0], 'SIN INTERESADO'),
-    limpiarSegmento(doc.archivo),
+    nombreArchivoPdf(doc),
   ];
 }
 
@@ -132,6 +138,10 @@ async function principal() {
   console.log(`[acervo] Documentos a procesar: ${documentos.length}`);
   console.log(`[acervo] Repositorio: ${rutaRepositorio}`);
 
+  for (const carpeta of [path.join(rutaRepositorio, RAIZ_ACERVO), path.join(rutaRepositorio, 'miniaturas-pruebas')]) {
+    await fs.rm(carpeta, { recursive: true, force: true });
+  }
+
   const preparados = [];
   for (const [indice, doc] of documentos.entries()) {
     const origen = path.join(rutaImagenes, doc.imagen);
@@ -141,7 +151,7 @@ async function principal() {
     const tamano = await convertirAPdf(origen, destino, doc.tipo);
     const rutaRelativa = partes.join('/');
 
-    const miniaturaNombre = `${path.basename(nombrePdf, '.pdf')}.png`;
+    const miniaturaNombre = `${String(indice + 1).padStart(2, '0')}-${path.basename(nombrePdf, '.pdf')}.png`;
     const miniaturaRelativa = `miniaturas-pruebas/${miniaturaNombre}`;
     const miniaturaAbsoluta = path.join(rutaRepositorio, 'miniaturas-pruebas', miniaturaNombre);
     await fs.mkdir(path.dirname(miniaturaAbsoluta), { recursive: true });
@@ -234,8 +244,9 @@ async function principal() {
       const conservacion = normalizarConservacion(doc.conservacion);
 
       const existente = await cliente.query(
-        'SELECT id, id_titulo_escritura FROM siarc.archivo WHERE ruta_archivo = $1',
-        [doc.rutaRelativa],
+        `SELECT id, id_titulo_escritura FROM siarc.archivo
+          WHERE nombre_original = $1 AND ruta_archivo LIKE 'acervo-pruebas/%'`,
+        [doc.imagen],
       );
 
       let tituloId;
@@ -249,12 +260,12 @@ async function principal() {
           `UPDATE siarc.archivo SET
              id_titulo_escritura = $1, tipologia_documental = $2, serie = $3, subserie = $4,
              folios = $5, formato = $6, estado_conservacion = $7, alcance_contenido = $8,
-             descriptores = $9, fecha_produccion = $10, ruta_miniatura = $11, observaciones = $12,
-             ubicacion_fisica = $13, nombre_original = $14, tamano_bytes = $15,
-             id_usuario_carga = $16, fecha_actualizacion = now(), anulado = false
-           WHERE id = $17`,
+             descriptores = $9, fecha_produccion = $10, ruta_archivo = $11, ruta_miniatura = $12,
+             observaciones = $13, ubicacion_fisica = $14, nombre_original = $15, tamano_bytes = $16,
+             id_usuario_carga = $17, fecha_actualizacion = now(), anulado = false
+           WHERE id = $18`,
           [tituloId, doc.tipo, 'Protocolos Notariales', doc.tipo, folios, 'PDF/A', conservacion,
-            alcance, descriptores, doc.fecha, doc.rutaMiniatura, doc.observaciones, ubicacion,
+            alcance, descriptores, doc.fecha, doc.rutaRelativa, doc.rutaMiniatura, doc.observaciones, ubicacion,
             doc.imagen, doc.tamano, 1, existente.rows[0].id],
         );
       } else {
