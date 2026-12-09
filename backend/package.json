@@ -16,6 +16,7 @@
     "db:preflight": "node scripts/preflight.mjs",
     "storage:generar": "node scripts/generar-repositorio.mjs",
     "storage:subir": "node scripts/subir-repositorio.mjs",
+    "acervo:pruebas": "node scripts/importar-acervo-pruebas.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run tests/unit",

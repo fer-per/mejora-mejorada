@@ -1,0 +1,807 @@
+{
+  "excel": "C:\\Users\\ferna\\Music\\TESIS-SISTEMA-ARA\\mejora-mejorada\\COPIA 1. CATÁLOGO - DIEGO DE AGUILAR 1567-1600 (6).xlsx",
+  "hojaTipos": "Hoja 1",
+  "repositorio": {
+    "siglo": 1500,
+    "numero": "N7"
+  },
+  "fondo": {
+    "denominacion": "Protocolos Notariales",
+    "descripcion": "Protocolos notariales del escribano Diego de Aguilar, siglos XVI-XVII."
+  },
+  "escribano": {
+    "nombre": "Diego de Aguilar",
+    "periodo": "1567 - 1600",
+    "seccion": "XVI"
+  },
+  "tipos": [
+    {
+      "termino": "ARRAS",
+      "equivalencia": "Arras"
+    },
+    {
+      "termino": "ARRENDAMIENTO",
+      "equivalencia": "Arrendamiento\nArrendada\nArrienda"
+    },
+    {
+      "termino": "CARTA DE PAGO",
+      "equivalencia": "Carta De Pago\nCarta De Pago Y Finiquito"
+    },
+    {
+      "termino": "CENSO",
+      "equivalencia": "Censo\nVenta De Censo (no es una venta, pero se encuentra así)\nCenso Y Tributo\nEscritura De Censo\nTributo"
+    },
+    {
+      "termino": "CODICILO",
+      "equivalencia": "Codicilio"
+    },
+    {
+      "termino": "COMPAÑÍA",
+      "equivalencia": "Compañía"
+    },
+    {
+      "termino": "CONCIERTO",
+      "equivalencia": "Concierto \nConcierto De Venta"
+    },
+    {
+      "termino": "DECLARACIÓN",
+      "equivalencia": "Declaración \nEscritura Sobre…"
+    },
+    {
+      "termino": "DEPÓSITO",
+      "equivalencia": "Deposito"
+    },
+    {
+      "termino": "DONACIÓN",
+      "equivalencia": "Donación Y Dote \nDonación"
+    },
+    {
+      "termino": "DOTE",
+      "equivalencia": "Dote Y Arras\nDote"
+    },
+    {
+      "termino": "ESCRITURA DE SEGURIDAD",
+      "equivalencia": "Escritura De Seguridad"
+    },
+    {
+      "termino": "FIANZA",
+      "equivalencia": "Fianza\nApoyo"
+    },
+    {
+      "termino": "FINIQUITO",
+      "equivalencia": "Finiquito\nQuito\nFin"
+    },
+    {
+      "termino": "FLETAMENTO",
+      "equivalencia": "Flete\nFletamento"
+    },
+    {
+      "termino": "OBLIGACIÓN",
+      "equivalencia": "Obligación\nAdeudo O Deudo\nDeuda"
+    },
+    {
+      "termino": "OBRA",
+      "equivalencia": "Obra \nObraje \nEscritura De Obra \nConcierto De Obra"
+    },
+    {
+      "termino": "PETICIÓN",
+      "equivalencia": "Peticion \nPedimento"
+    },
+    {
+      "termino": "PLEITO",
+      "equivalencia": "Pleito\n Pleito Y Poder"
+    },
+    {
+      "termino": "PODER",
+      "equivalencia": "Poder \n Poder Y Cesión \n Poder Y Traspaso \n Cesión Y Traspaso \n Poder, Cesión Y Traspaso \n Poder En Causa Propia \n Lasto \n Cesión"
+    },
+    {
+      "termino": "POSESIÓN",
+      "equivalencia": "Posesión"
+    },
+    {
+      "termino": "PROMESA",
+      "equivalencia": "Escritura De Promesa \n Promisión\n Carta De Promesa"
+    },
+    {
+      "termino": "RECIBO",
+      "equivalencia": "Recibo \n Carta De Recibo \n Recibo Y Carta De Pago"
+    },
+    {
+      "termino": "REMATE",
+      "equivalencia": "Remate"
+    },
+    {
+      "termino": "RENUNCIACIÓN",
+      "equivalencia": "Renunciación \n Dejamiento \n Apartamiento\n Renunciación De Herencia"
+    },
+    {
+      "termino": "SERVICIO",
+      "equivalencia": "Servicio\n Soldada\n Servicio Por Aprendiz\n Servicio Y Soldada"
+    },
+    {
+      "termino": "SUSTITUCIÓN",
+      "equivalencia": "Sustitución De Poder, Censo Y Mas"
+    },
+    {
+      "termino": "TESTAMENTO",
+      "equivalencia": "Testamento"
+    },
+    {
+      "termino": "TRASPASO",
+      "equivalencia": "Transacción \n Traspaso"
+    },
+    {
+      "termino": "TRUEQUE",
+      "equivalencia": "Trueque"
+    },
+    {
+      "termino": "TUTELA",
+      "equivalencia": "Tutela \n Curaduría"
+    },
+    {
+      "termino": "VENTA",
+      "equivalencia": "Venta De Vacas \n Venta De Vinos\n Venta De Mercadería \n Venta De Esclavos (Esclava, Negro, Negrito, Negrita, Venta De Fuerza De Trabajo)\n Venta De Ganado \n Venta Solar \n Venta De Casas Y Mas."
+    },
+    {
+      "termino": "PERDÓN",
+      "equivalencia": "Esctritura de Perdón"
+    },
+    {
+      "termino": "CANCELACIÓN",
+      "equivalencia": "Cancelación de Censo \n Cancelación"
+    },
+    {
+      "termino": "REVOCACIÓN",
+      "equivalencia": "Revocacion"
+    },
+    {
+      "termino": "APROBACIÓN",
+      "equivalencia": "Aprobación"
+    },
+    {
+      "termino": "ALHORRÍA",
+      "equivalencia": "Horria, horro\n Libertad \n Carta De Libertad"
+    },
+    {
+      "termino": "TRATADO",
+      "equivalencia": "Tratado"
+    },
+    {
+      "termino": "RATIFICACIÓN",
+      "equivalencia": "Ratificacion"
+    },
+    {
+      "termino": "TESTIMONIO",
+      "equivalencia": "Testimonio"
+    },
+    {
+      "termino": "RESGUARDOS",
+      "equivalencia": ""
+    },
+    {
+      "termino": "SEPULTURA",
+      "equivalencia": ""
+    },
+    {
+      "termino": "TRASLADO DE TITULO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "COMPROMISO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "CITACIÓN",
+      "equivalencia": ""
+    },
+    {
+      "termino": "CONSTITUCIÓN",
+      "equivalencia": ""
+    },
+    {
+      "termino": "MEJORAMIENTO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "ESPERA",
+      "equivalencia": ""
+    },
+    {
+      "termino": "ACEPTACIÓN",
+      "equivalencia": ""
+    },
+    {
+      "termino": "REAFIRMACIÓN",
+      "equivalencia": ""
+    },
+    {
+      "termino": "SENTENCIA",
+      "equivalencia": ""
+    },
+    {
+      "termino": "NOMBRAMIENTO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "DEMANDA",
+      "equivalencia": ""
+    },
+    {
+      "termino": "INVENTARIO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "DIVORCIO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "COBRANZA",
+      "equivalencia": ""
+    },
+    {
+      "termino": "PATRONAZGO",
+      "equivalencia": ""
+    },
+    {
+      "termino": "REMATE",
+      "equivalencia": ""
+    }
+  ],
+  "filasCatalogo": 336,
+  "documentos": [
+    {
+      "imagen": "2077-3323-rcc-25-47-103-gf1.jpg",
+      "tipo": "ARRAS",
+      "anio": 1567,
+      "mes": 5,
+      "mesNombre": "05. Mayo",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "1",
+      "folios": "1r-1v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-05-07",
+      "interesados": [
+        "DIEGO DE ARAMBURU",
+        "PEDRO LOPE DE CAZALLA",
+        "SEBASTIAN CAZALLA Y RODRIGO DE LEON"
+      ],
+      "alcance": "Diego de Aramburu, mercader y residente de la ciudad de AREQUIPA otorgo todo el poder cumplido a Diego Lopez de Cazalla, Sebastian Cazalla y Rodrigo de Leon, vecinos de la ciudad del Cusco",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "HEIDY SANO",
+      "tituloCatalogo": "PODER",
+      "archivo": "2077-3323-rcc-25-47-103-gf1.pdf"
+    },
+    {
+      "imagen": "Documento-Sta-Clara-de-Pomacocha_ASFL-1.jpg",
+      "tipo": "ARRENDAMIENTO",
+      "anio": 1567,
+      "mes": 5,
+      "mesNombre": "05. Mayo",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "1",
+      "folios": "21r-24r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-05-26",
+      "interesados": [
+        "DIEGO DE LA BANDERA",
+        "DIEGO RODRIGUEZ SOLÍS, FRANCISCO FAJARDO Y GASPAR DE SOLÍS"
+      ],
+      "alcance": "Diego de la Bandera, mercader residente de esta ciudad, se obliga a pagar tres mil un pesos, un tomin y seis granos de plata corriente a Diego Rodriguez Solís, Francisco fagardo y Gaspar Solís, por ciertas mercaderías",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "HEIDY SANO",
+      "tituloCatalogo": "OBLIGACIÓN",
+      "archivo": "Documento-Sta-Clara-de-Pomacocha_ASFL-1.pdf"
+    },
+    {
+      "imagen": "gonzacc81lez-el-archivo-1.jpg",
+      "tipo": "CARTA DE PAGO",
+      "anio": 1567,
+      "mes": 6,
+      "mesNombre": "06. Junio",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "1",
+      "folios": "40v-41v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-06-06",
+      "interesados": [
+        "CONSTANZA GUTIERREZ",
+        "DON ALONSO GUTIERREZ DE TOLEDO, DIEGO HERNANDEZ DE CORDOVA"
+      ],
+      "alcance": "Constanza Gutierrez vecina de esta ciudad, como albacea testamentaria de su difunto esposo Diego Gutierrez otorgo poder cumplido para pleytos y causas a don Alonso Gutierrez de Toledo y Diego Hernandez de Cordova",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "HEIDY SANO",
+      "tituloCatalogo": "PODER",
+      "archivo": "gonzacc81lez-el-archivo-1.pdf"
+    },
+    {
+      "imagen": "images (1).jpg",
+      "tipo": "CENSO",
+      "anio": 1567,
+      "mes": 7,
+      "mesNombre": "07. Julio",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "2",
+      "folios": "120r-122r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-07-20",
+      "interesados": [
+        "AGUSTIN DE VILLAREAL"
+      ],
+      "alcance": "Agustin de Villareal natural de la villa de valladolid en los reynos de españa hijo legitimo de cristobal valdivieso, misa cantada con su vigilia , detalla todas las deudas que tiene para que se paguen con sus bienes, ademas deja las condiciones y consentimientos en su testamento.",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "HEIDY SANO",
+      "tituloCatalogo": "TESTAMENTO",
+      "archivo": "images-1-.pdf"
+    },
+    {
+      "imagen": "images (10).jpg",
+      "tipo": "CODICILO",
+      "anio": 1567,
+      "mes": 7,
+      "mesNombre": "07. Julio",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "3",
+      "folios": "143r-143v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-07-28",
+      "interesados": [
+        "DOÑA FRANCISCA DE CABRERA",
+        "JUAN DE CÉSPEDES"
+      ],
+      "alcance": "Doña Francisca de Cacerer se obliga a pagar cincuenta pesos de plata corriente a Juan de Céspedes por su Servicio",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "OBLIGACIÓN",
+      "archivo": "images-10-.pdf"
+    },
+    {
+      "imagen": "images (11).jpg",
+      "tipo": "COMPAÑÍA",
+      "anio": 1567,
+      "mes": 8,
+      "mesNombre": "08. Agosto",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "5",
+      "folios": "171r-172r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-08-03",
+      "interesados": [
+        "DIEGO DE ARAMBURU",
+        "PEDRO DE VALENCIA",
+        "DIEGO VELASQUEZ"
+      ],
+      "alcance": "Diego de Aramburu mercader, estante presente en la ciudad de Arequia, le otroga su poder a Pedro de Valencia y Diego Velasquez y Pedro de San Juan para recibir y cobrar pesos de oro, plata, joyas, esclavos y demas cosas enlistadas en el documento.",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-11-.pdf"
+    },
+    {
+      "imagen": "images (12).jpg",
+      "tipo": "CONCIERTO",
+      "anio": 1567,
+      "mes": 8,
+      "mesNombre": "08. Agosto",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "5",
+      "folios": "189v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-08-21",
+      "interesados": [
+        "GASPAR HERNADEZ Y ALONSO",
+        "PEDRO DE MENDÍA"
+      ],
+      "alcance": "Gaspar Hernandez y Alonso de color moreno, moradores en la ciudad de AREQUIPA, otorgan su poder a Pedro De Mendía para que aparesca ante las audiencias y oidores y demas instancias para su defensa..",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO ADRIANA CALLO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-12-.pdf"
+    },
+    {
+      "imagen": "images (13).jpg",
+      "tipo": "DECLARACIÓN",
+      "anio": 1567,
+      "mes": 9,
+      "mesNombre": "09. Septiembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "6",
+      "folios": "207v-209v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-09-16",
+      "interesados": [
+        "GERÓNIMO DE CURBANO",
+        "DOÑA MARÍA DE SOLIER",
+        "FRANCISCO DE TANARES"
+      ],
+      "alcance": "El capitan Gerónimo de Curbano da carta de pago y Finiquito al trabajo de albacea de Dola María de Solier, mediante Franciso de Tanares",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "CARTA DE PAGO",
+      "archivo": "images-13-.pdf"
+    },
+    {
+      "imagen": "images (14).jpg",
+      "tipo": "DEPÓSITO",
+      "anio": 1567,
+      "mes": 9,
+      "mesNombre": "09. Septiembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "7",
+      "folios": "234r-234v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-09-24",
+      "interesados": [
+        "MANUEL DE HERRERA",
+        "FRANCISCO DE CÁRDENAS"
+      ],
+      "alcance": "Manuel de Herrera otorga poder a Francisco de Cárdenas",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-14-.pdf"
+    },
+    {
+      "imagen": "images (15).jpg",
+      "tipo": "DONACIÓN",
+      "anio": 1567,
+      "mes": 10,
+      "mesNombre": "10. Octubre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "8",
+      "folios": "251r-251v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-10-06",
+      "interesados": [
+        "PEDRO PIZARRO",
+        "FRANCISCO DE CÁRDENAS"
+      ],
+      "alcance": "Pedro Pizarro, vecino de la ciudad de AREQUIPA, otorga su poder a Francisco de Cárdenas para que tome todos sus pelitos, causas y negocios civils y criminales movidos y por mover.",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-15-.pdf"
+    },
+    {
+      "imagen": "images (2).jpg",
+      "tipo": "DOTE",
+      "anio": 1567,
+      "mes": 10,
+      "mesNombre": "10. Octubre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "10",
+      "folios": "311v-312r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-10-29",
+      "interesados": [
+        "JUAN DE SEGURA",
+        "GASPAR GONZALES",
+        "ALONSO MURIENTE"
+      ],
+      "alcance": "Juan de Segura, vecino de la villa de San Miguel de ribera de camana, otorga poder a Gaspar Gonzales para que en su nombre pueda pedir, recibir y cobrar en juicio o fuera de el a Alonso Muriente y sus herederos",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-2-.pdf"
+    },
+    {
+      "imagen": "images (3).jpg",
+      "tipo": "ESCRITURA DE SEGURIDAD",
+      "anio": 1567,
+      "mes": 11,
+      "mesNombre": "11. Noviembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "11",
+      "folios": "336r -337r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-11-10",
+      "interesados": [
+        "MIGUEL RODRIGUEZ DEL CORSO",
+        "PEDRO SUAREZ DE VALER",
+        "ALONZO DAZA"
+      ],
+      "alcance": "Miguel Rodriguez del Corso le da mil botijas de madera y Siete mil pesos de plata ensayada en una Obligación por la compra de seis mil cestos de coral a Pedro Suarez de Valer y da poder a Alonzo Daza para que le cobre mil pesos de plata ensayada a Gaspar Cano y Salvados Martinez",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "Alvaro ZEGARRA Adriana CALLO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-3-.pdf"
+    },
+    {
+      "imagen": "images (4).jpg",
+      "tipo": "FIANZA",
+      "anio": 1567,
+      "mes": 11,
+      "mesNombre": "11. Noviembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "11",
+      "folios": "353r-354r",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-11-29",
+      "interesados": [
+        "AGUSTÍN LOPEZ",
+        "JUAN BOLANTE, GONZALO SERRANO"
+      ],
+      "alcance": "Agustín Lopez se obliga a traer doscientas doce botijas de vino de y otras mercadurías desde el Puerto de Chule a esta ciudad para Juan Bolante y Gonzalo Serrano",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "FLETAMENTO",
+      "archivo": "images-4-.pdf"
+    },
+    {
+      "imagen": "images (5).jpg",
+      "tipo": "FINIQUITO",
+      "anio": 1567,
+      "mes": 12,
+      "mesNombre": "12. Diciembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "1",
+      "registro": "12",
+      "folios": "376r-376v",
+      "lugar": "AREQUIPA",
+      "fecha": "1567-12-16",
+      "interesados": [
+        "DIEGO VELASQUEZ",
+        "MIGUEL DE CUELLAR, LUIS DE QUESADA"
+      ],
+      "alcance": "Diego Velasquez otorga su poder a Miguel de Cuellar, abogado, y a LUIs de Quesada, para terminar pleito con María de Quiroga, mujer de Juan Moreno",
+      "conservacion": "REGULAR",
+      "observaciones": "YORGAN JACOBO",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-5-.pdf"
+    },
+    {
+      "imagen": "images (6).jpg",
+      "tipo": "FLETAMENTO",
+      "anio": 1568,
+      "mes": 1,
+      "mesNombre": "01. Enero",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "1",
+      "folios": "59v-60r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-01-30",
+      "interesados": [
+        "PEDRO DE BETANZOS",
+        "HERNANDO ALVAREZ"
+      ],
+      "alcance": "Pedro Betanzos modrador de AREQUIPA, se obliga a pagar novecientos sesenta pesos de plata corriente a Hernando Alvarez, por tres quintales de sera y otras mercaderías",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "MOISES FLORES RONAL CHOQUEHUANCA",
+      "tituloCatalogo": "OBLIGACIÓN",
+      "archivo": "images-6-.pdf"
+    },
+    {
+      "imagen": "images (7).jpg",
+      "tipo": "OBLIGACIÓN",
+      "anio": 1568,
+      "mes": 2,
+      "mesNombre": "02. Febrero",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "2",
+      "folios": "79r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-02-05",
+      "interesados": [
+        "DIEGO VELASQUEZ"
+      ],
+      "alcance": "Diego Velasquez otorga su testamento",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "MOISES FLORES RONAL CHOQUEHUANCA",
+      "tituloCatalogo": "TESTAMENTO",
+      "archivo": "images-7-.pdf"
+    },
+    {
+      "imagen": "images (8).jpg",
+      "tipo": "OBRA",
+      "anio": 1568,
+      "mes": 2,
+      "mesNombre": "02. Febrero",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "2",
+      "folios": "94v - 95r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-02-19",
+      "interesados": [
+        "DIEGO HERNANDEZ DE MENDOZA",
+        "ALONSO BOLANTE"
+      ],
+      "alcance": "Diego Hernandez de Mendoza se obliga a pagar ciento cuarenta y dos pesos de plata a Alonso Bolante por razón de diez y siete varas y tres cuartas de paños negros veinticuatreños.",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "ALVARO ZEGARRA",
+      "tituloCatalogo": "OBLIGACIÓN",
+      "archivo": "images-8-.pdf"
+    },
+    {
+      "imagen": "images (9).jpg",
+      "tipo": "PETICIÓN",
+      "anio": 1568,
+      "mes": 3,
+      "mesNombre": "03. Marzo",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "3",
+      "folios": "112v - 113r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-03-11",
+      "interesados": [
+        "HERNANDO LOPEZ",
+        "JUAN DE LLAMO"
+      ],
+      "alcance": "Hernando Lopez le da poder a Juan de Llamo para que cobre un caballo color castaño con su montadura y nueve pesos a Alonso Yndio",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "PODER",
+      "archivo": "images-9-.pdf"
+    },
+    {
+      "imagen": "images.jpg",
+      "tipo": "PLEITO",
+      "anio": 1568,
+      "mes": 4,
+      "mesNombre": "04. Abril",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "4",
+      "folios": "136r-137v",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-04-12",
+      "interesados": [
+        "JUAN GARCIA",
+        "PEDRO HERNANDEZ DE SEGOVIA"
+      ],
+      "alcance": "Salvador de Rivera deja su testamento",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "TESTAMENTO",
+      "archivo": "images.pdf"
+    },
+    {
+      "imagen": "images1.jpg",
+      "tipo": "PODER",
+      "anio": 1568,
+      "mes": 8,
+      "mesNombre": "08. Agosto",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "5",
+      "folios": "307r - 307r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-08-30",
+      "interesados": [
+        "PEDRO CASARONE",
+        "PEDRO BACA, FRANCISCO VILCATAIPE"
+      ],
+      "alcance": "Pedro Cazaron con asistencia de Alonso de Segura otorga su poder general a Pedro Baca, Francisco Vilcataipe",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "ALVARO ZEGARRA",
+      "tituloCatalogo": "PODER",
+      "archivo": "images1.pdf"
+    },
+    {
+      "imagen": "N-1_0000_141.jpg",
+      "tipo": "POSESIÓN",
+      "anio": 1568,
+      "mes": 9,
+      "mesNombre": "09. Septiembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "5",
+      "folios": "327v-328r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-09-13",
+      "interesados": [
+        "HERNANDO LOPEZ DE CASTRO",
+        "ALONSO VILANOVA DE SAYAS"
+      ],
+      "alcance": "Hernando Lopez de Castro se obligar de traer cien botijas de vino de castilla y carneros en el barco del maestre Rodrigo Zoldan, a Alonso Vilanova, y este le tiene que pagar un pesos de plata corriente por cada botija",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "YORGAN JACOBO",
+      "tituloCatalogo": "FLETAMENTO",
+      "archivo": "N-1_0000_141.pdf"
+    },
+    {
+      "imagen": "SM_DOC_10_638_142.jpg",
+      "tipo": "PROMESA",
+      "anio": 1568,
+      "mes": 9,
+      "mesNombre": "09. Septiembre",
+      "siglo": 1500,
+      "fondo": "Protocolos Notariales",
+      "escribano": "Diego de Aguilar",
+      "protocolo": "2",
+      "registro": "6",
+      "folios": "345v-346r",
+      "lugar": "AREQUIPA",
+      "fecha": "1568-09-25",
+      "interesados": [
+        "GARCIA DE ROBLES",
+        "HERNANDO ALVAREZ"
+      ],
+      "alcance": "Garcia de Robles vende a Hernando de Alvarez una negrilla esclava de doce años de nombre Maria por ciento veinte pesos de plata ensayada.",
+      "conservacion": "REGULAR",
+      "observaciones": "",
+      "responsable": "ADRIANA CALLO",
+      "tituloCatalogo": "VENTA",
+      "archivo": "SM_DOC_10_638_142.pdf"
+    }
+  ]
+}
