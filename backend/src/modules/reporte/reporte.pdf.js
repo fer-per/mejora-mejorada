@@ -239,16 +239,63 @@ class DocumentoReporte {
   }
 
   subtitulo(titulo) {
-    this.asegurar(24);
+    this.asegurar(52);
     this.y -= 2;
     this.pagina.drawText(texto(titulo), {
       x: this.margen,
       y: this.y - 9.5,
-      size: 9.4,
+      size: 9.6,
       font: this.bold,
       color: COLOR_NEGRO,
     });
     this.y -= 16;
+  }
+
+  indicadores(items) {
+    const cantidad = items.length;
+    const separacion = 8;
+    const ancho = (this.anchoContenido - separacion * (cantidad - 1)) / cantidad;
+    const altura = 48;
+
+    this.asegurar(altura + 12);
+
+    items.forEach((item, indice) => {
+      const x = this.margen + indice * (ancho + separacion);
+      const yCaja = this.y - altura;
+
+      this.pagina.drawRectangle({
+        x,
+        y: yCaja,
+        width: ancho,
+        height: altura,
+        color: rgb(0.975, 0.975, 0.975),
+        borderColor: COLOR_NEGRO,
+        borderWidth: 0.7,
+      });
+      this.pagina.drawRectangle({
+        x,
+        y: this.y - 3,
+        width: ancho,
+        height: 3,
+        color: COLOR_NEGRO,
+      });
+      this.pagina.drawText(texto(item.etiqueta.toUpperCase()), {
+        x: x + 7,
+        y: this.y - 16,
+        size: 6.4,
+        font: this.bold,
+        color: COLOR_GRIS_BW,
+      });
+      this.pagina.drawText(texto(item.valor), {
+        x: x + 7,
+        y: this.y - 36,
+        size: 15,
+        font: this.bold,
+        color: COLOR_NEGRO,
+      });
+    });
+
+    this.y -= altura + 12;
   }
 
   dibujarEncabezadoTabla(columnas, anchos, alinearDerecha, size) {
@@ -512,7 +559,7 @@ class DocumentoReporte {
         thickness: 0.5,
         color: COLOR_BORDE_BW,
       });
-      const izquierda = texto('SIARC-ARA - Documento generado automaticamente');
+      const izquierda = texto('SIARC-ARA - Documento generado automáticamente');
       pagina.drawText(izquierda, {
         x: this.margen,
         y,
@@ -520,7 +567,7 @@ class DocumentoReporte {
         font: this.font,
         color: COLOR_GRIS_BW,
       });
-      const derecha = texto(`Pagina ${indice + 1} de ${total}`);
+      const derecha = texto(`Página ${indice + 1} de ${total}`);
       pagina.drawText(derecha, {
         x: this.ancho - this.margen - this.font.widthOfTextAtSize(derecha, 7.4),
         y,
@@ -557,6 +604,12 @@ function agregarContenido(doc, datos) {
   const totalDocumentos = (Number(acervo.documentos) || 0) + (Number(acervo.anulados) || 0);
 
   doc.seccion('1. Resumen ejecutivo');
+  doc.indicadores([
+    { etiqueta: 'Documentos activos', valor: numero(acervo.documentos) },
+    { etiqueta: 'Con archivo PDF', valor: numero(acervo.digitalizados) },
+    { etiqueta: 'Sin archivo PDF', valor: numero(acervo.sinArchivo) },
+    { etiqueta: 'Digitalización', valor: `${porcentajeDigitalizacion}%` },
+  ]);
   doc.parrafo(
     `El Sistema de Consultas Documentarias del Archivo Regional de Arequipa (SIARC-ARA) se encuentra operativo al ${fechaHora(datos.generadoEn)}. El acervo registra ${numero(totalDocumentos)} documentos en total: ${numero(acervo.documentos)} activos y ${numero(acervo.anulados)} anulados. De los documentos activos, ${numero(acervo.digitalizados)} cuentan con archivo digital (${porcentajeDigitalizacion}%) y ${numero(acervo.sinArchivo)} permanecen pendientes de digitalización. El volumen de los archivos digitales almacenados asciende a ${bytes(acervo.tamanoBytes)}.`,
   );
@@ -674,8 +727,8 @@ export async function generarPdfReporte(datos) {
   pdf.setSubject('Estado operativo, acervo documental, estructura y seguridad');
   pdf.setCreator('SIARC-ARA');
 
-  const normal = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const normal = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const logos = {};
 
   try {

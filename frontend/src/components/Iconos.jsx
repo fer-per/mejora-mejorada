@@ -2,6 +2,8 @@ import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
   ArrowRightOnRectangleIcon,
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
   ArrowUpTrayIcon,
   BookOpenIcon,
   ChartBarIcon,
@@ -70,6 +72,19 @@ export const IconoSeguridad = crearIcono(ShieldCheckIcon, 18);
 
 export function IconoOjo({ size = 18, oculto = false, ...props }) {
   const Componente = oculto ? EyeSlashIcon : EyeIcon;
+  return (
+    <Componente
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    />
+  );
+}
+
+export function IconoPantallaCompleta({ size = 16, activa = false, ...props }) {
+  const Componente = activa ? ArrowsPointingInIcon : ArrowsPointingOutIcon;
   return (
     <Componente
       width={size}

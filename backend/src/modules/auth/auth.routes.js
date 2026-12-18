@@ -9,6 +9,7 @@ const router = Router();
 
 router.post('/login', limitarIntentos, validar(esquemaLogin), controlador.iniciarSesion);
 router.post('/logout', autenticar, controlador.cerrarSesion);
+router.post('/cierre-ventana', autenticar, controlador.programarCierreVentana);
 router.get('/sesion', autenticar, controlador.obtenerSesion);
 
 export default router;

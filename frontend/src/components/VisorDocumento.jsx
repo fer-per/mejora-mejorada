@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import workerPdfUrl from 'virtual:worker-pdf-url';
 import { useAuth } from '../context/AuthContext.jsx';
-import { IconoDescargar } from './Iconos.jsx';
+import { IconoDescargar, IconoPantallaCompleta } from './Iconos.jsx';
 import { apiArchivo } from '../services/api.js';
 
 const ZOOM_MIN = 0.25;
@@ -660,19 +660,6 @@ export default function VisorDocumento({ documento }) {
             </div>
           )}
 
-          <div className="visor-bloque visor-bloque-pantalla">
-            <div className="visor-grupo" role="group" aria-label="Pantalla completa">
-              <button
-                type="button"
-                className={`visor-boton-pantalla${esPantallaCompleta ? ' activo' : ''}`}
-                onClick={alternarPantallaCompleta}
-                aria-pressed={esPantallaCompleta}
-              >
-                {esPantallaCompleta ? 'Salir de pantalla completa' : 'Pantalla completa'}
-              </button>
-            </div>
-          </div>
-
           {esAdmin && urlDescarga && (
             <div className="visor-bloque visor-bloque-descarga">
               <a
@@ -685,6 +672,21 @@ export default function VisorDocumento({ documento }) {
               </a>
             </div>
           )}
+
+          <div className="visor-bloque visor-bloque-pantalla">
+            <div className="visor-grupo" role="group" aria-label="Pantalla completa">
+              <button
+                type="button"
+                className={`visor-boton-pantalla${esPantallaCompleta ? ' activo' : ''}`}
+                onClick={alternarPantallaCompleta}
+                aria-pressed={esPantallaCompleta}
+                aria-label={esPantallaCompleta ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                title={esPantallaCompleta ? 'Salir de pantalla completa' : 'Pantalla completa'}
+              >
+                <IconoPantallaCompleta size={16} activa={esPantallaCompleta} />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -5,6 +5,7 @@ import { consultar } from '../../config/database.js';
 import { config } from '../../config/env.js';
 import { errores } from '../../common/errors.js';
 import { registrarAccion } from '../auditoria/auditoria.repository.js';
+import { consumarCierreSesion } from './cierre-sesion.js';
 import {
   buscarSesionActivaDeUsuario,
   crearSesion,
@@ -106,12 +107,16 @@ export async function iniciarSesion({ usuario, contrasena, ip, userAgent }) {
   await revocarSesionesExpiradasDeUsuario(cuenta.id);
   const sesionEnUso = await buscarSesionActivaDeUsuario(cuenta.id);
   if (sesionEnUso) {
-    await registrarAccion({
-      idUsuario: cuenta.id,
-      tipoAccion: 'INICIO_SESION_RECHAZADO',
-      descripcion: `"${cuenta.nombre_usuario}" intentó iniciar sesión con una sesión ya activa desde ${ip}.`,
-    });
-    throw errores.sesionActiva();
+    if (consumarCierreSesion(sesionEnUso.id)) {
+      await revocarSesion(sesionEnUso.id);
+    } else {
+      await registrarAccion({
+        idUsuario: cuenta.id,
+        tipoAccion: 'INICIO_SESION_RECHAZADO',
+        descripcion: `"${cuenta.nombre_usuario}" intentó iniciar sesión con una sesión ya activa desde ${ip}.`,
+      });
+      throw errores.sesionActiva();
+    }
   }
 
   const usuarioDto = construirUsuario(cuenta);

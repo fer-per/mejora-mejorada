@@ -159,6 +159,13 @@ export default function ReportePage() {
     'Se recomienda mantener respaldos periódicos de la base de datos y del repositorio digital, así como revisar los registros de auditoría del sistema.',
   );
 
+  const indicadoresResumen = [
+    { etiqueta: 'Documentos activos', valor: formatearNumero(acervo.documentos) },
+    { etiqueta: 'Con archivo PDF', valor: formatearNumero(acervo.digitalizados) },
+    { etiqueta: 'Sin archivo PDF', valor: formatearNumero(acervo.sinArchivo) },
+    { etiqueta: 'Digitalización', valor: `${porcentajeDigitalizacion}%` },
+  ];
+
   return (
     <div className="app-fondo">
       <BarraNavegacion />
@@ -251,6 +258,14 @@ export default function ReportePage() {
 
             <section className="reporte-seccion">
               <h2>1. Resumen ejecutivo</h2>
+              <div className="reporte-kpis">
+                {indicadoresResumen.map((indicador) => (
+                  <div className="reporte-kpi" key={indicador.etiqueta}>
+                    <span>{indicador.etiqueta}</span>
+                    <strong>{indicador.valor}</strong>
+                  </div>
+                ))}
+              </div>
               <p>
                 El Sistema de Consultas Documentarias del Archivo Regional de Arequipa (SIARC-ARA)
                 se encuentra operativo al {fechaReporte(datos.generadoEn)}. El acervo registra{' '}

@@ -1,6 +1,7 @@
 import { manejar } from '../../common/async-handler.js';
 import { config } from '../../config/env.js';
 import { NOMBRE_COOKIE_SESION, esConexionSegura, opcionesCookie } from './sesion-cookie.js';
+import { programarCierreSesion } from './cierre-sesion.js';
 import * as servicio from './auth.service.js';
 
 export const iniciarSesion = manejar(async (req, res) => {
@@ -34,4 +35,9 @@ export const cerrarSesion = manejar(async (req, res) => {
 
 export const obtenerSesion = manejar(async (req, res) => {
   res.json({ usuario: req.usuario });
+});
+
+export const programarCierreVentana = manejar(async (req, res) => {
+  programarCierreSesion(req.sesionId);
+  res.json({ mensaje: 'Cierre de sesión programado.' });
 });

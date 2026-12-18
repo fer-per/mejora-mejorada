@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { errores } from '../common/errors.js';
 import { extraerToken } from '../modules/auth/sesion-cookie.js';
+import { cancelarCierreSesion } from '../modules/auth/cierre-sesion.js';
 import { buscarSesionActiva } from '../modules/auth/sesiones.repository.js';
 
 export async function autenticar(req, res, next) {
@@ -34,6 +35,7 @@ export async function autenticar(req, res, next) {
     }
 
     req.sesionId = sesion.id;
+    cancelarCierreSesion(sesion.id);
     req.usuario = {
       id: sesion.id_usuario,
       nombres: sesion.nombres,
