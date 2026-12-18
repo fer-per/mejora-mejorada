@@ -18,6 +18,7 @@ describe('normalizadores', () => {
     });
 
     expect(resumen.codigo).toBe('ARC-REG-001');
+    expect(resumen.idUnico).toBe('ARC-00000007');
     expect(resumen.folios).toBe('3');
     expect(resumen.descriptores).toEqual(['agua', 'cabildo', 'riego']);
     expect(resumen.archivo_url).toBe('/api/documentos/7/archivo');
@@ -28,6 +29,7 @@ describe('normalizadores', () => {
     const resumen = normalizarResumen({ id: 12, titulo: 'Sin registro' });
 
     expect(resumen.codigo).toBe('ARC-00000012');
+    expect(resumen.idUnico).toBe('ARC-00000012');
   });
 
   it('normaliza la ficha y convierte descriptores a texto', () => {

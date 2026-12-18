@@ -11,6 +11,7 @@ import auditoriaRoutes from './modules/auditoria/auditoria.routes.js';
 import usuariosRoutes from './modules/usuarios/usuarios.routes.js';
 import gestionRoutes from './modules/gestion/gestion.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
+import reporteRoutes from './modules/reporte/reporte.routes.js';
 import { manejarErrores, noEncontrado } from './middlewares/error-handler.js';
 
 export function crearApp() {
@@ -62,6 +63,7 @@ export function crearApp() {
   app.use('/api/usuarios', usuariosRoutes);
   app.use('/api/gestion', gestionRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/reporte', reporteRoutes);
 
   app.use('/api', noEncontrado);
 

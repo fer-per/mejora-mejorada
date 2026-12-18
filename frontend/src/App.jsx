@@ -9,6 +9,7 @@ const IngestaPage = lazy(() => import('./pages/IngestaPage.jsx'));
 const UsuariosPage = lazy(() => import('./pages/UsuariosPage.jsx'));
 const AuditoriaPage = lazy(() => import('./pages/AuditoriaPage.jsx'));
 const GestionPage = lazy(() => import('./pages/GestionPage.jsx'));
+const ReportePage = lazy(() => import('./pages/ReportePage.jsx'));
 
 function RutaPrivada({ children }) {
   const { usuario } = useAuth();
@@ -71,6 +72,14 @@ export default function App() {
             element={
               <RutaPorPerfil perfiles={['admin', 'archivero']}>
                 <IngestaPage />
+              </RutaPorPerfil>
+            }
+          />
+          <Route
+            path="/reporte"
+            element={
+              <RutaPorPerfil perfiles={['admin', 'archivero']}>
+                <ReportePage />
               </RutaPorPerfil>
             }
           />

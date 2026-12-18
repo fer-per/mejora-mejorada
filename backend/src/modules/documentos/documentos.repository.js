@@ -57,12 +57,23 @@ const ORDEN_FECHA = 'coalesce(a.fecha_produccion, a.fecha_carga::date) DESC, a.i
 const ORDEN_ANTIGUO = 'coalesce(a.fecha_produccion, a.fecha_carga::date) ASC, a.id ASC';
 const ORDEN_TITULO = 'f_unaccent(te.nombre) ASC, a.id ASC';
 
+function idDesdeTextoBusqueda(texto) {
+  const limpio = String(texto ?? '').trim();
+  const coincidencia =
+    limpio.match(/^(?:ARC-0*|ID\s*[:#-]?\s*|#)(\d{1,10})$/i) ??
+    limpio.match(/^(\d{1,10})$/);
+  if (!coincidencia) return null;
+  const id = Number(coincidencia[1]);
+  return Number.isSafeInteger(id) && id > 0 && id <= 2147483647 ? id : null;
+}
+
 export async function buscarDocumentos({
   texto,
   fondo,
   serie,
   tipologia,
   conservacion,
+  conPdf,
   fechaDesde,
   fechaHasta,
   orden,
@@ -84,19 +95,25 @@ export async function buscarDocumentos({
     condiciones.push('a.anulado = false');
   }
 
+  let idBuscado = null;
   if (texto) {
     const p = parametro(texto);
+    const idTexto = idDesdeTextoBusqueda(texto);
+    if (idTexto !== null) idBuscado = parametro(idTexto);
     condiciones.push(`(
       ${CONTENIDO_TS} @@ plainto_tsquery('spanish', f_unaccent(${p}))
       OR f_unaccent(te.nombre) % f_unaccent(${p})
       OR f_unaccent(te.nombre) ILIKE '%' || f_unaccent(${p}) || '%'
       OR f_unaccent(coalesce(a.descriptores, '')) % f_unaccent(${p})
+      ${idBuscado ? `OR a.id = ${idBuscado}` : ''}
     )`);
   }
   if (fondo) condiciones.push(`f.id = ${parametro(fondo)}`);
   if (serie) condiciones.push(`a.serie = ${parametro(serie)}`);
   if (tipologia) condiciones.push(`a.tipologia_documental = ${parametro(tipologia)}`);
   if (conservacion) condiciones.push(`a.estado_conservacion = ${parametro(conservacion)}`);
+  if (conPdf === 'con') condiciones.push('a.ruta_archivo IS NOT NULL');
+  if (conPdf === 'sin') condiciones.push('a.ruta_archivo IS NULL');
   if (fechaDesde) condiciones.push(`a.fecha_produccion >= ${parametro(fechaDesde)}`);
   if (fechaHasta) condiciones.push(`a.fecha_produccion <= ${parametro(fechaHasta)}`);
 
@@ -110,7 +127,7 @@ export async function buscarDocumentos({
   const columnaRelevancia = texto
     ? `(ts_rank(${CONTENIDO_TS}, plainto_tsquery('spanish', f_unaccent($1)))
         + similarity(f_unaccent(te.nombre), f_unaccent($1)) * 0.5
-        + similarity(f_unaccent(coalesce(a.descriptores, '')), f_unaccent($1)) * 0.3) AS relevancia`
+        + similarity(f_unaccent(coalesce(a.descriptores, '')), f_unaccent($1)) * 0.3${idBuscado ? ` + CASE WHEN a.id = ${idBuscado} THEN 100 ELSE 0 END` : ''}) AS relevancia`
     : 'NULL::double precision AS relevancia';
 
   let ordenSql;
@@ -124,6 +141,9 @@ export async function buscarDocumentos({
     ordenSql = `relevancia DESC, ${ORDEN_FECHA}`;
   } else {
     ordenSql = ORDEN_FECHA;
+  }
+  if (idBuscado) {
+    ordenSql = `CASE WHEN a.id = ${idBuscado} THEN 0 ELSE 1 END, ${ordenSql}`;
   }
 
   const desplazamiento = (pagina - 1) * porPagina;

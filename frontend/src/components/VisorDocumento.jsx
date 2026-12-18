@@ -153,6 +153,8 @@ export default function VisorDocumento({ documento }) {
   const lienzoRef = useRef(null);
   const contenedorRef = useRef(null);
   const escenaRef = useRef(null);
+  const raizRef = useRef(null);
+  const arrastreRef = useRef(null);
   const utifRef = useRef(null);
   const pdfRef = useRef(null);
   const ifdsRef = useRef([]);
@@ -167,6 +169,11 @@ export default function VisorDocumento({ documento }) {
   const [ajustarAncho, setAjustarAncho] = useState(true);
   const [anchoContenedor, setAnchoContenedor] = useState(0);
   const [urlDescarga, setUrlDescarga] = useState(null);
+  const [esPantallaCompleta, setEsPantallaCompleta] = useState(false);
+  const [modoLectura, setModoLectura] = useState('hoja');
+  const [arrastrando, setArrastrando] = useState(false);
+  const modoPantallaCompleta = esPantallaCompleta && !esTiff;
+  const esModoLibro = modoPantallaCompleta && modoLectura === 'libro';
 
   const registrarHoja = useCallback((numero, nodo) => {
     if (nodo) hojasRef.current.set(numero, nodo);
@@ -193,6 +200,8 @@ export default function VisorDocumento({ documento }) {
       setEscala(1);
       setAjustarAncho(true);
       setUrlDescarga(null);
+      setArrastrando(false);
+      arrastreRef.current = null;
       pdfRef.current = null;
       utifRef.current = null;
       ifdsRef.current = [];
@@ -269,6 +278,19 @@ export default function VisorDocumento({ documento }) {
   }, [documento.id, esTiff, esAdmin]);
 
   useEffect(() => {
+    const alCambiarPantallaCompleta = () => {
+      setEsPantallaCompleta(Boolean(raizRef.current && document.fullscreenElement === raizRef.current));
+    };
+    document.addEventListener('fullscreenchange', alCambiarPantallaCompleta);
+    return () => {
+      document.removeEventListener('fullscreenchange', alCambiarPantallaCompleta);
+      if (raizRef.current && document.fullscreenElement === raizRef.current) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (fase !== 'listo') return undefined;
     const contenedor = contenedorRef.current;
     if (!contenedor) return undefined;
@@ -287,7 +309,9 @@ export default function VisorDocumento({ documento }) {
   }, [fase]);
 
   useEffect(() => {
-    if (fase !== 'listo' || esTiff || paginasPdf.length === 0) return undefined;
+    if (fase !== 'listo' || esTiff || paginasPdf.length === 0) {
+      return undefined;
+    }
 
     if (typeof IntersectionObserver === 'undefined') {
       setPaginasActivas(paginasPdf.map((pagina) => pagina.numero));
@@ -320,10 +344,12 @@ export default function VisorDocumento({ documento }) {
 
     hojasRef.current.forEach((nodo) => observador.observe(nodo));
     return () => observador.disconnect();
-  }, [fase, esTiff, paginasPdf]);
+  }, [fase, esTiff, paginasPdf, esModoLibro, modoPantallaCompleta]);
 
   useEffect(() => {
-    if (fase !== 'listo' || esTiff || paginasPdf.length === 0) return undefined;
+    if (fase !== 'listo' || esTiff || paginasPdf.length === 0) {
+      return undefined;
+    }
     const escena = escenaRef.current;
     if (!escena) return undefined;
 
@@ -350,6 +376,9 @@ export default function VisorDocumento({ documento }) {
         }
       });
 
+      if (esModoLibro) {
+        actual = Math.floor((actual - 1) / 2) * 2 + 1;
+      }
       setPaginaActual((previa) => (previa === actual ? previa : actual));
     };
 
@@ -365,7 +394,7 @@ export default function VisorDocumento({ documento }) {
       escena.removeEventListener('scroll', alDesplazar);
       if (cuadro !== null) window.cancelAnimationFrame(cuadro);
     };
-  }, [fase, esTiff, paginasPdf, escala, ajustarAncho, anchoContenedor]);
+  }, [fase, esTiff, paginasPdf, escala, ajustarAncho, anchoContenedor, modoPantallaCompleta, esModoLibro]);
 
   useEffect(() => {
     if (fase !== 'listo' || !esTiff) return undefined;
@@ -401,13 +430,25 @@ export default function VisorDocumento({ documento }) {
       ? { ancho: ifdActual.width, alto: ifdActual.height, unidad: 'px' }
       : null
     : paginasPdf[paginaActual - 1] ?? null;
+  const inicioLibro = Math.floor((paginaActual - 1) / 2) * 2 + 1;
+  const finLibro = Math.min(totalPaginas, inicioLibro + 1);
+  const anchoPaginaVisible = esModoLibro
+    ? Math.max(160, (anchoContenedor - 18) / 2)
+    : anchoContenedor;
   const escalaVisible = infoPagina
-    ? calcularEscala(infoPagina, ajustarAncho, anchoContenedor, escala)
+    ? calcularEscala(infoPagina, ajustarAncho, anchoPaginaVisible, escala)
     : escala;
   const formatoVisible = documento.formato || (esTiff ? 'TIFF' : 'PDF');
   const puedeReducirZoom = escalaVisible > ZOOM_MIN + 0.005;
   const puedeAmpliarZoom = escalaVisible < ZOOM_MAX - 0.005;
   const activas = new Set(paginasActivas);
+  const spreadsPdf = [];
+  if (esModoLibro) {
+    for (let indice = 0; indice < paginasPdf.length; indice += 2) {
+      const paginas = paginasPdf.slice(indice, indice + 2);
+      spreadsPdf.push({ inicio: paginas[0]?.numero ?? indice + 1, paginas });
+    }
+  }
 
   const cambiarZoom = (incremento) => {
     setAjustarAncho(false);
@@ -438,6 +479,77 @@ export default function VisorDocumento({ documento }) {
     }
   };
 
+  const irAnterior = () => {
+    if (esModoLibro) irAPagina(Math.max(1, inicioLibro - 2));
+    else irAPagina(paginaActual - 1);
+  };
+
+  const irSiguiente = () => {
+    if (esModoLibro) irAPagina(Math.min(totalPaginas, inicioLibro + 2));
+    else irAPagina(paginaActual + 1);
+  };
+
+  const puedeIrAnterior = esModoLibro ? inicioLibro > 1 : paginaActual > 1;
+  const puedeIrSiguiente = esModoLibro
+    ? inicioLibro + 2 <= totalPaginas
+    : paginaActual < totalPaginas;
+
+  const alternarPantallaCompleta = async () => {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        /* el navegador no permite salir de pantalla completa */
+      }
+      return;
+    }
+    const raiz = raizRef.current;
+    if (!raiz?.requestFullscreen) return;
+    try {
+      await raiz.requestFullscreen();
+    } catch {
+      /* el navegador no permite pantalla completa */
+    }
+  };
+
+  const iniciarArrastre = (evento) => {
+    if (evento.button !== 0) return;
+    const escena = escenaRef.current;
+    if (!escena) return;
+    arrastreRef.current = {
+      pointerId: evento.pointerId,
+      x: evento.clientX,
+      y: evento.clientY,
+      scrollLeft: escena.scrollLeft,
+      scrollTop: escena.scrollTop,
+    };
+    setArrastrando(true);
+    if (evento.currentTarget.setPointerCapture) {
+      evento.currentTarget.setPointerCapture(evento.pointerId);
+    }
+    evento.preventDefault();
+  };
+
+  const moverArrastre = (evento) => {
+    const datos = arrastreRef.current;
+    const escena = escenaRef.current;
+    if (!datos || !escena || datos.pointerId !== evento.pointerId) return;
+    escena.scrollLeft = datos.scrollLeft - (evento.clientX - datos.x);
+    escena.scrollTop = datos.scrollTop - (evento.clientY - datos.y);
+  };
+
+  const terminarArrastre = (evento) => {
+    const datos = arrastreRef.current;
+    if (!datos) return;
+    if (evento && evento.pointerId !== undefined && datos.pointerId !== evento.pointerId) return;
+    const escena = escenaRef.current;
+    if (escena?.hasPointerCapture?.(datos.pointerId)) {
+      escena.releasePointerCapture(datos.pointerId);
+    }
+    arrastreRef.current = null;
+    setArrastrando(false);
+  };
+
   if (fase === 'cargando') {
     return (
       <div className="visor-estado" role="status">
@@ -456,13 +568,24 @@ export default function VisorDocumento({ documento }) {
   }
 
   return (
-    <div className="visor-documental">
+    <div className="visor-documental" ref={raizRef}>
       <div className="visor-barra">
         <div className="visor-datos" aria-live="polite">
           <span className="visor-dato visor-dato-formato">{formatoVisible}</span>
-          <span className="visor-contador-hojas">
-            Hoja <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
-          </span>
+          {esModoLibro ? (
+            <span className="visor-contador-hojas">
+              Hojas{' '}
+              <strong>
+                {inicioLibro}
+                {finLibro > inicioLibro ? `–${finLibro}` : ''}
+              </strong>{' '}
+              de <strong>{totalPaginas}</strong>
+            </span>
+          ) : (
+            <span className="visor-contador-hojas">
+              Hoja <strong>{paginaActual}</strong> de <strong>{totalPaginas}</strong>
+            </span>
+          )}
           {infoPagina && (
             <span className="visor-dato">
               {Math.round(infoPagina.ancho)} × {Math.round(infoPagina.alto)} {infoPagina.unidad}
@@ -472,66 +595,108 @@ export default function VisorDocumento({ documento }) {
 
         <div className="visor-controles">
           {totalPaginas > 1 && (
-            <div className="visor-grupo" role="group" aria-label="Navegación de hojas">
-              <button
-                type="button"
-                onClick={() => irAPagina(paginaActual - 1)}
-                disabled={paginaActual <= 1}
-              >
-                Anterior
-              </button>
-              <button
-                type="button"
-                onClick={() => irAPagina(paginaActual + 1)}
-                disabled={paginaActual >= totalPaginas}
-              >
-                Siguiente
-              </button>
+            <div className="visor-bloque visor-bloque-navegacion">
+              <div className="visor-grupo" role="group" aria-label="Navegación de hojas">
+                <button type="button" onClick={irAnterior} disabled={!puedeIrAnterior}>
+                  Anterior
+                </button>
+                <button type="button" onClick={irSiguiente} disabled={!puedeIrSiguiente}>
+                  Siguiente
+                </button>
+              </div>
             </div>
           )}
 
-          <div className="visor-grupo" role="group" aria-label="Zoom">
-            <button
-              type="button"
-              onClick={() => cambiarZoom(-ZOOM_PASO)}
-              disabled={!puedeReducirZoom}
-              aria-label="Reducir zoom"
-            >
-              −
-            </button>
-            <span className="visor-grupo-valor">{Math.round(escalaVisible * 100)}%</span>
-            <button
-              type="button"
-              onClick={() => cambiarZoom(ZOOM_PASO)}
-              disabled={!puedeAmpliarZoom}
-              aria-label="Ampliar zoom"
-            >
-              +
-            </button>
-            <button
-              type="button"
-              className={ajustarAncho ? 'activo' : ''}
-              onClick={() => setAjustarAncho(true)}
-              aria-pressed={ajustarAncho}
-            >
-              Ajustar
-            </button>
+          <div className="visor-bloque visor-bloque-zoom">
+            <div className="visor-grupo" role="group" aria-label="Zoom">
+              <button
+                type="button"
+                onClick={() => cambiarZoom(-ZOOM_PASO)}
+                disabled={!puedeReducirZoom}
+                aria-label="Reducir zoom"
+              >
+                −
+              </button>
+              <span className="visor-grupo-valor">{Math.round(escalaVisible * 100)}%</span>
+              <button
+                type="button"
+                onClick={() => cambiarZoom(ZOOM_PASO)}
+                disabled={!puedeAmpliarZoom}
+                aria-label="Ampliar zoom"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className={ajustarAncho ? 'activo' : ''}
+                onClick={() => setAjustarAncho(true)}
+                aria-pressed={ajustarAncho}
+              >
+                Ajustar
+              </button>
+            </div>
+          </div>
+
+          {modoPantallaCompleta && (
+            <div className="visor-bloque visor-bloque-modos">
+              <div className="visor-grupo" role="group" aria-label="Modo de lectura">
+                <button
+                  type="button"
+                  className={modoLectura === 'hoja' ? 'activo' : ''}
+                  onClick={() => setModoLectura('hoja')}
+                  aria-pressed={modoLectura === 'hoja'}
+                >
+                  Hoja por hoja
+                </button>
+                <button
+                  type="button"
+                  className={modoLectura === 'libro' ? 'activo' : ''}
+                  onClick={() => setModoLectura('libro')}
+                  aria-pressed={modoLectura === 'libro'}
+                >
+                  Formato libro
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="visor-bloque visor-bloque-pantalla">
+            <div className="visor-grupo" role="group" aria-label="Pantalla completa">
+              <button
+                type="button"
+                className={`visor-boton-pantalla${esPantallaCompleta ? ' activo' : ''}`}
+                onClick={alternarPantallaCompleta}
+                aria-pressed={esPantallaCompleta}
+              >
+                {esPantallaCompleta ? 'Salir de pantalla completa' : 'Pantalla completa'}
+              </button>
+            </div>
           </div>
 
           {esAdmin && urlDescarga && (
-            <a
-              href={urlDescarga}
-              download={nombreDescarga(documento)}
-              className="btn btn-sm visor-descargar"
-            >
-              <IconoDescargar size={15} />
-              Descargar
-            </a>
+            <div className="visor-bloque visor-bloque-descarga">
+              <a
+                href={urlDescarga}
+                download={nombreDescarga(documento)}
+                className="btn btn-sm visor-descargar"
+              >
+                <IconoDescargar size={15} />
+                Descargar
+              </a>
+            </div>
           )}
         </div>
       </div>
 
-      <div className="visor-escena" ref={escenaRef}>
+      <div
+        className={`visor-escena visor-escena-mano${arrastrando ? ' visor-escena-arrastrando' : ''}`}
+        ref={escenaRef}
+        onPointerDown={iniciarArrastre}
+        onPointerMove={moverArrastre}
+        onPointerUp={terminarArrastre}
+        onPointerCancel={terminarArrastre}
+        onLostPointerCapture={terminarArrastre}
+      >
         <div className="visor-escena-ancho" ref={contenedorRef}>
           {esTiff ? (
             <div className="visor-hoja">
@@ -542,6 +707,24 @@ export default function VisorDocumento({ documento }) {
               />
               <span className="visor-numero-hoja" aria-hidden="true">Hoja {paginaActual}</span>
             </div>
+          ) : esModoLibro ? (
+            spreadsPdf.map((spread) => (
+              <div className="visor-libro" key={spread.inicio}>
+                {spread.paginas.map((info) => (
+                  <HojaPdf
+                    key={info.numero}
+                    pdf={pdfRef.current}
+                    info={info}
+                    activa={activas.has(info.numero)}
+                    escala={escala}
+                    ajustarAncho={ajustarAncho}
+                    anchoContenedor={anchoPaginaVisible}
+                    onError={manejarErrorHoja}
+                    registrarHoja={registrarHoja}
+                  />
+                ))}
+              </div>
+            ))
           ) : (
             paginasPdf.map((info) => (
               <HojaPdf

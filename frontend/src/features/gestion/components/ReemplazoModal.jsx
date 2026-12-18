@@ -7,6 +7,7 @@ export default function ReemplazoModal({ documento, onClose, onSaved }) {
   const [archivo, setArchivo] = useState(null);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const esCarga = !documento.digitalizado;
 
   const guardar = async (evento) => {
     evento.preventDefault();
@@ -18,7 +19,11 @@ export default function ReemplazoModal({ documento, onClose, onSaved }) {
     setError('');
     try {
       await reemplazarArchivoDocumento(documento.id, archivo);
-      onSaved(`Se reemplazó el archivo del documento #${documento.id}.`);
+      onSaved(
+        esCarga
+          ? `Se agregó el archivo al documento #${documento.id}.`
+          : `Se reemplazó el archivo del documento #${documento.id}.`,
+      );
       onClose();
     } catch (errorApi) {
       setError(errorApi.message);
@@ -29,13 +34,19 @@ export default function ReemplazoModal({ documento, onClose, onSaved }) {
 
   return (
     <ModalBase
-      titulo={`Reemplazar archivo del documento #${documento.id}`}
-      etiqueta="Reemplazo de archivo digital"
+      titulo={
+        esCarga
+          ? `Agregar archivo PDF al documento #${documento.id}`
+          : `Reemplazar archivo del documento #${documento.id}`
+      }
+      etiqueta={esCarga ? 'Carga de archivo digital' : 'Reemplazo de archivo digital'}
       onCerrar={() => !guardando && onClose()}
     >
       <form onSubmit={guardar}>
         <p className="small text-muted">
-          El archivo anterior no se elimina. El reemplazo queda registrado en el historial con la ruta anterior y la nueva.
+          {esCarga
+            ? 'El archivo quedará vinculado al documento y registrado en el historial.'
+            : 'El archivo anterior no se elimina. El reemplazo queda registrado en el historial con la ruta anterior y la nueva.'}
         </p>
         {error && <div className="alert alert-danger py-2 px-3 small">{error}</div>}
         <label htmlFor="reemplazo-archivo" className="zona-archivo">
@@ -55,7 +66,13 @@ export default function ReemplazoModal({ documento, onClose, onSaved }) {
         <div className="modal-acciones">
           <button type="button" className="btn boton-secundario" onClick={onClose} disabled={guardando}>Cancelar</button>
           <button type="submit" className="btn boton-buscar boton-compacto" disabled={guardando}>
-            {guardando ? 'Reemplazando...' : 'Reemplazar archivo'}
+            {guardando
+              ? esCarga
+                ? 'Agregando...'
+                : 'Reemplazando...'
+              : esCarga
+                ? 'Agregar archivo'
+                : 'Reemplazar archivo'}
           </button>
         </div>
       </form>

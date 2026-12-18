@@ -10,6 +10,9 @@ function listaDescriptores(descriptores) {
 export function normalizarResumen(documento) {
   return {
     id: documento.id,
+    idUnico:
+      documento.idUnico ??
+      (documento.id != null ? `ARC-${String(documento.id).padStart(8, '0')}` : null),
     codigo: documento.registro
       ? `ARC-${documento.registro}`
       : `ARC-${String(documento.id).padStart(8, '0')}`,

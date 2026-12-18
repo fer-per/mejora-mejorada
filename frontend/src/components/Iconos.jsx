@@ -13,6 +13,7 @@ import {
   EyeSlashIcon,
   FolderIcon,
   FunnelIcon,
+  HandRaisedIcon,
   HomeIcon,
   ListBulletIcon,
   MagnifyingGlassIcon,
@@ -51,6 +52,7 @@ export const IconoUsuario = crearIcono(UserIcon, 16);
 export const IconoFiltro = crearIcono(FunnelIcon, 16);
 export const IconoLibro = crearIcono(BookOpenIcon, 22);
 export const IconoHistorial = crearIcono(ClockIcon, 16);
+export const IconoMano = crearIcono(HandRaisedIcon, 15);
 export const IconoSubir = crearIcono(ArrowUpTrayIcon, 18);
 export const IconoImagen = crearIcono(PhotoIcon, 32);
 export const IconoCarpeta = crearIcono(FolderIcon, 18);

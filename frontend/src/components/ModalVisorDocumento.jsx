@@ -1,15 +1,11 @@
 import { useEffect } from 'react';
-import { useAuth } from '../context/AuthContext.jsx';
 import { IconoCerrar, IconoImagen } from './Iconos.jsx';
 import VisorDocumento from './VisorDocumento.jsx';
 
-export default function ModalVisorDocumento({ documento, onCerrar, onEditar }) {
-  const { usuario } = useAuth();
-  const puedeEditar = usuario?.role === 'admin' || usuario?.role === 'archivero';
-
+export default function ModalVisorDocumento({ documento, onCerrar }) {
   useEffect(() => {
     const alPresionarTecla = (evento) => {
-      if (evento.key === 'Escape') onCerrar();
+      if (evento.key === 'Escape' && !document.fullscreenElement) onCerrar();
     };
     const desbordamientoAnterior = document.body.style.overflow;
 
@@ -33,7 +29,7 @@ export default function ModalVisorDocumento({ documento, onCerrar, onEditar }) {
       >
         <div className="modal-cabecera">
           <div>
-            <p className="encabezado-etiqueta">{documento.codigo}</p>
+            <p className="encabezado-etiqueta">{documento.idUnico ?? documento.codigo}</p>
             <h2 id="titulo-modal-visor-documento" className="modal-titulo">
               {documento.titulo}
             </h2>
@@ -53,18 +49,6 @@ export default function ModalVisorDocumento({ documento, onCerrar, onEditar }) {
             </div>
           )}
         </div>
-
-        {puedeEditar && !documento.anulado && (
-          <div className="modal-acciones">
-            <button
-              type="button"
-              className="btn btn-sm boton-secundario"
-              onClick={() => onEditar?.(documento)}
-            >
-              Editar documento
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

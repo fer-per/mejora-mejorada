@@ -30,6 +30,7 @@ export const FILTROS_DOCUMENTOS_INICIALES = {
   serie: '',
   tipologia: '',
   conservacion: '',
+  con_pdf: '',
   fecha_desde: '',
   fecha_hasta: '',
   estado: 'activos',

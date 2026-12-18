@@ -17,8 +17,8 @@ export async function obtenerSistema() {
       (SELECT count(*)::int
          FROM pg_class c
          JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'siarc' AND c.relkind = 'r')                          AS tablas,
-      (SELECT count(*)::int FROM pg_indexes WHERE schemaname = 'siarc')         AS indices
+        WHERE n.nspname = current_schema() AND c.relkind = 'r')                 AS tablas,
+      (SELECT count(*)::int FROM pg_indexes WHERE schemaname = current_schema()) AS indices
   `);
 
   const { rows: estadisticas } = await consultar(`
@@ -184,7 +184,7 @@ export async function obtenerTablasDestacadas(limite = 8) {
             (SELECT COUNT(*)::int FROM pg_index i WHERE i.indrelid = c.oid) AS indices
        FROM pg_class c
        JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'siarc' AND c.relkind = 'r'
+      WHERE n.nspname = current_schema() AND c.relkind = 'r'
       ORDER BY pg_total_relation_size(c.oid) DESC
       LIMIT $1`,
     [limite],

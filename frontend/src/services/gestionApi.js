@@ -52,6 +52,7 @@ export async function listarDocumentosGestion(filtros = {}) {
     serie: 'serie',
     tipologia: 'tipologia',
     conservacion: 'conservacion',
+    con_pdf: 'con_pdf',
     fecha_desde: 'fecha_desde',
     fecha_hasta: 'fecha_hasta',
     incluir_anulados: 'incluir_anulados',

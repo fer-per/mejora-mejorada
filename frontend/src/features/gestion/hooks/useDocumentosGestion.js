@@ -27,6 +27,7 @@ export function useDocumentosGestion({ filtros, pagina, porPagina = 15 }) {
       serie: filtros.serie,
       tipologia: filtros.tipologia,
       conservacion: filtros.conservacion,
+      con_pdf: filtros.con_pdf,
       fecha_desde: filtros.fecha_desde,
       fecha_hasta: filtros.fecha_hasta,
       solo_anulados: filtros.estado === 'anulados',

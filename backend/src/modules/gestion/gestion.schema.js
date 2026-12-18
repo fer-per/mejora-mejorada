@@ -202,6 +202,7 @@ export const esquemaBusquedaGestion = z.object({
   serie: z.preprocess(aIndefinido, z.string().trim().max(150).optional()),
   tipologia: z.preprocess(aIndefinido, z.string().trim().max(100).optional()),
   conservacion: z.preprocess(aIndefinido, z.enum(['Bueno', 'Regular', 'Malo']).optional()),
+  con_pdf: z.preprocess(aIndefinido, z.enum(['con', 'sin']).optional()),
   fecha_desde: z.preprocess(aIndefinido, esquemaFecha.optional()),
   fecha_hasta: z.preprocess(aIndefinido, esquemaFecha.optional()),
   incluir_anulados: z.preprocess(aBooleano, z.boolean().default(false)),

@@ -5,7 +5,9 @@ import {
   IconoDocumento,
   IconoFiltro,
   IconoHistorial,
+  IconoOjo,
 } from '../../../components/Iconos.jsx';
+import ModalVisorDocumento from '../../../components/ModalVisorDocumento.jsx';
 import { obtenerCatalogos } from '../../../services/api.js';
 import {
   anularDocumento,
@@ -47,6 +49,7 @@ export default function DocumentosTab({
   const [historial, setHistorial] = useState(null);
   const [idsMasiva, setIdsMasiva] = useState(null);
   const [documentoReemplazo, setDocumentoReemplazo] = useState(null);
+  const [documentoVisor, setDocumentoVisor] = useState(null);
   const avisos = useAvisos();
 
   const { datos, cargando, error: errorCarga, recargar } = useDocumentosGestion({
@@ -181,7 +184,7 @@ export default function DocumentosTab({
                 id="gestion-texto"
                 type="search"
                 className="form-control"
-                placeholder="Título, registro o descriptor"
+                placeholder="Título, registro, ID o descriptor"
                 value={entrada}
                 onChange={(evento) => setEntrada(evento.target.value)}
                 maxLength={200}
@@ -254,6 +257,22 @@ export default function DocumentosTab({
               {opcionesConservacion.map((estado) => (
                 <option key={estado} value={estado}>{estado}</option>
               ))}
+            </select>
+          </div>
+          <div className="col-6 col-lg-3">
+            <label htmlFor="gestion-con-pdf" className="form-label filtro-label">PDF</label>
+            <select
+              id="gestion-con-pdf"
+              className="form-select filtro-control"
+              value={filtros.con_pdf ?? ''}
+              onChange={(evento) => {
+                setPagina(1);
+                setFiltros({ ...filtros, con_pdf: evento.target.value });
+              }}
+            >
+              <option value="">Todos</option>
+              <option value="con">Con PDF</option>
+              <option value="sin">Sin PDF</option>
             </select>
           </div>
           <div className="col-6 col-lg-3">
@@ -367,7 +386,7 @@ export default function DocumentosTab({
                       aria-label="Seleccionar todos los documentos de la página"
                     />
                   </th>
-                  <th scope="col">Código</th>
+                  <th scope="col">ID único</th>
                   <th scope="col">Título/Escritura</th>
                   <th scope="col">Fondo / año</th>
                   <th scope="col">Conservación</th>
@@ -384,10 +403,10 @@ export default function DocumentosTab({
                         className="form-check-input"
                         checked={seleccionados.includes(documento.id)}
                         onChange={() => alternarSeleccion(documento.id)}
-                        aria-label={`Seleccionar documento ${documento.codigo}`}
+                        aria-label={`Seleccionar documento ${documento.idUnico ?? documento.codigo}`}
                       />
                     </td>
-                    <td className="usuario-codigo">{documento.codigo}</td>
+                    <td className="usuario-codigo">{documento.idUnico ?? documento.codigo}</td>
                     <td>{documento.tipologia ?? '—'}</td>
                     <td className="small">{documento.fondo} / {documento.anio ?? '—'}</td>
                     <td>{documento.conservacion ?? '—'}</td>
@@ -398,6 +417,20 @@ export default function DocumentosTab({
                     </td>
                     <td className="text-end">
                       <div className="acciones-usuario flex-wrap justify-content-end">
+                        <button
+                          type="button"
+                          className="btn btn-sm boton-secundario"
+                          onClick={() => setDocumentoVisor(documento)}
+                          disabled={!documento.digitalizado}
+                          aria-label={
+                            documento.digitalizado
+                              ? `Ver PDF de ${documento.titulo}`
+                              : `Documento sin PDF: ${documento.titulo}`
+                          }
+                          title={documento.digitalizado ? 'Ver PDF' : 'Documento sin PDF'}
+                        >
+                          <IconoOjo size={15} />
+                        </button>
                         <button type="button" className="btn btn-sm boton-secundario" onClick={() => setDocumentoEditando(documento.id)}>
                           Editar
                         </button>
@@ -407,7 +440,7 @@ export default function DocumentosTab({
                         {esAdmin && !documento.anulado && (
                           <>
                             <button type="button" className="btn btn-sm boton-secundario" onClick={() => setDocumentoReemplazo(documento)}>
-                              Reemplazar
+                              {documento.digitalizado ? 'Reemplazar PDF' : 'Agregar PDF'}
                             </button>
                             <button type="button" className="btn btn-sm boton-peligro" onClick={() => anular(documento)}>
                               Anular
@@ -481,6 +514,12 @@ export default function DocumentosTab({
           documento={documentoReemplazo}
           onClose={() => setDocumentoReemplazo(null)}
           onSaved={refrescar}
+        />
+      )}
+      {documentoVisor && (
+        <ModalVisorDocumento
+          documento={documentoVisor}
+          onCerrar={() => setDocumentoVisor(null)}
         />
       )}
     </>

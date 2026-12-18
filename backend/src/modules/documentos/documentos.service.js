@@ -41,6 +41,7 @@ function aDtoResumen(fila) {
   const fecha = fila.fecha_produccion ?? (fila.fecha_carga ? aIso(fila.fecha_carga).slice(0, 10) : null);
   return {
     id: fila.id,
+    idUnico: `ARC-${String(fila.id).padStart(8, '0')}`,
     titulo: fila.titulo,
     tipologia: fila.tipologia,
     serie: fila.serie,
@@ -495,10 +496,11 @@ export async function reemplazarArchivo(id, archivoRecibido, usuario) {
   }
 
   const documento = await repositorio.obtenerDocumento(id);
+  const esCargaInicial = !documentoActual.ruta_archivo;
   await registrarAccion({
     idUsuario: usuario.id,
     tipoAccion: 'REEMPLAZO_ARCHIVO',
-    descripcion: `Reemplazo del archivo digital del documento #${id} "${documento.titulo}" por "${archivoRecibido.originalname}" (${formato}, ${archivoRecibido.size} bytes).`,
+    descripcion: `${esCargaInicial ? 'Carga' : 'Reemplazo'} del archivo digital del documento #${id} "${documento.titulo}" por "${archivoRecibido.originalname}" (${formato}, ${archivoRecibido.size} bytes).`,
   });
   return aDtoDetalle(documento);
 }

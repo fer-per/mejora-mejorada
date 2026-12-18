@@ -50,6 +50,7 @@ export async function listarDocumentos(datos, usuario) {
     serie: datos.serie,
     tipologia: datos.tipologia,
     conservacion: datos.conservacion,
+    conPdf: datos.con_pdf,
     fechaDesde: datos.fecha_desde,
     fechaHasta: datos.fecha_hasta,
     orden: datos.orden,

@@ -1,4 +1,3 @@
-import { useAuth } from '../context/AuthContext.jsx';
 import { IconoCerrar, IconoDocumento, IconoImagen } from './Iconos.jsx';
 import VisorDocumento from './VisorDocumento.jsx';
 
@@ -21,11 +20,8 @@ export default function PanelDetalle({
   documento,
   cargando,
   onCerrar,
-  onEditar,
   vista = 'completo',
 }) {
-  const { usuario } = useAuth();
-  const puedeEditar = usuario?.role === 'admin' || usuario?.role === 'archivero';
   const esVisor = vista === 'visor';
   const esDescripcion = vista === 'descripcion';
   const mostrarVisor = esVisor || vista === 'completo';
@@ -88,22 +84,8 @@ export default function PanelDetalle({
     </>
   );
 
-  const accionEditar = puedeEditar && !documento.anulado && (
-    <div className="panel-acciones">
-      <button
-        type="button"
-        className="btn btn-sm boton-secundario"
-        onClick={() => onEditar?.(documento)}
-      >
-        Editar documento
-      </button>
-    </div>
-  );
-
   const seccionVisor = (
     <>
-      {accionEditar}
-
       <div className={`panel-imagen ${documento.digitalizado ? 'panel-imagen-visor' : ''}`}>
         {documento.digitalizado ? (
           <VisorDocumento documento={documento} />
@@ -125,8 +107,6 @@ export default function PanelDetalle({
 
   const seccionDescripcion = (
     <>
-      {esDescripcion && accionEditar}
-
       {esDescripcion ? (
         <div className="datos-grid">{datos}</div>
       ) : (
@@ -172,7 +152,7 @@ export default function PanelDetalle({
     <aside className={clasePanel}>
       <div className="panel-detalle-cabecera">
         <div>
-          <p className="panel-detalle-codigo">{documento.codigo}</p>
+          <p className="panel-detalle-codigo">{documento.idUnico ?? documento.codigo}</p>
           <h3 className="panel-detalle-titulo">{documento.titulo}</h3>
         </div>
         {mostrarVisor && (

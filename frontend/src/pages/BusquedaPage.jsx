@@ -3,7 +3,6 @@ import BarraNavegacion from '../components/BarraNavegacion.jsx';
 import TarjetaDocumento from '../components/TarjetaDocumento.jsx';
 import PanelDetalle from '../components/PanelDetalle.jsx';
 import ModalVisorDocumento from '../components/ModalVisorDocumento.jsx';
-import EditarDocumentoModal from '../features/gestion/components/EditarDocumentoModal.jsx';
 import { IconoBuscar, IconoFiltro, IconoLibro } from '../components/Iconos.jsx';
 import { useEstadoPersistente } from '../hooks/useEstadoPersistente.js';
 import {
@@ -46,72 +45,11 @@ export default function BusquedaPage() {
   const [resultado, setResultado] = useEstadoPersistente('consulta.resultado', null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
-  const [exito, setExito] = useState('');
   const [seleccionado, setSeleccionado] = useEstadoPersistente('consulta.seleccionado', null);
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [documentoVisor, setDocumentoVisor] = useState(null);
-  const [documentoEditando, setDocumentoEditando] = useState(null);
   const detalleRef = useRef(null);
   const cerrarVisor = useCallback(() => setDocumentoVisor(null), []);
-  const cerrarEditor = useCallback(() => setDocumentoEditando(null), []);
-
-  const abrirEditor = useCallback((documento) => {
-    if (!documento?.id) return;
-    setDocumentoVisor(null);
-    setError('');
-    setExito('');
-    setDocumentoEditando(documento.id);
-  }, []);
-
-  const alGuardarDocumento = useCallback(
-    async (mensaje) => {
-      const id = documentoEditando;
-      if (!id) return;
-      try {
-        const ficha = await obtenerDocumento(id);
-        setSeleccionado((actual) => (actual?.id === ficha.id ? ficha : actual));
-        setResultado((actual) => {
-          if (!actual?.resultados) return actual;
-          let cambio = false;
-          const resultados = actual.resultados.map((documento) => {
-            if (documento.id !== ficha.id) return documento;
-            cambio = true;
-            return {
-              ...documento,
-              titulo: ficha.titulo,
-              tipo: ficha.tipo,
-              tipologia: ficha.tipologia,
-              fondo: ficha.fondo,
-              serie: ficha.serie,
-              subserie: ficha.subserie,
-              escribano: ficha.escribano,
-              idEscribano: ficha.idEscribano,
-              protocolo: ficha.protocolo,
-              registro: ficha.registro,
-              anio: ficha.anio,
-              fecha: ficha.fecha,
-              folios: ficha.folios,
-              conservacion: ficha.conservacion,
-              estadoConservacion: ficha.estadoConservacion,
-              fechaProduccion: ficha.fechaProduccion,
-              formato: ficha.formato,
-              repositorio: ficha.repositorio,
-              relevancia: ficha.relevancia,
-              descriptores: ficha.descriptores,
-              alcance: ficha.alcance,
-              anulado: ficha.anulado,
-            };
-          });
-          return cambio ? { ...actual, resultados } : actual;
-        });
-        setError('');
-        setExito(mensaje ?? 'Documento actualizado.');
-      } catch (errorApi) {
-        setError(errorApi.message);
-      }
-    },
-    [documentoEditando, setResultado, setSeleccionado],
-  );
 
   useEffect(() => {
     let activo = true;
@@ -134,7 +72,6 @@ export default function BusquedaPage() {
 
     setCargando(true);
     setError('');
-    setExito('');
 
     try {
       const datos =
@@ -169,7 +106,6 @@ export default function BusquedaPage() {
     if (nuevoModo === modo) return;
     setModo(nuevoModo);
     setError('');
-    setExito('');
     setResultado(null);
     setSeleccionado(null);
     setPagina(1);
@@ -207,7 +143,6 @@ export default function BusquedaPage() {
     setOrden('relevancia');
     setPagina(1);
     setError('');
-    setExito('');
     setSeleccionado(null);
     setResultado(null);
     setCargando(false);
@@ -290,7 +225,7 @@ export default function BusquedaPage() {
                 <input
                   type="search"
                   className="form-control"
-                  placeholder="Palabra clave, título o descriptor..."
+                  placeholder="Palabra clave, título, ID o descriptor..."
                   value={consulta}
                   onChange={(evento) => setConsulta(evento.target.value)}
                   maxLength={200}
@@ -316,7 +251,7 @@ export default function BusquedaPage() {
                     id="texto"
                     type="text"
                     className="form-control"
-                    placeholder="Palabras contenidas en el título, alcance o descriptores"
+                    placeholder="Palabras del título, alcance, descriptores o ID único"
                     value={filtros.texto}
                     onChange={(evento) => setFiltros({ ...filtros, texto: evento.target.value })}
                   />
@@ -415,12 +350,6 @@ export default function BusquedaPage() {
         {error && (
           <div className="alert alert-warning mt-3 py-2 px-3 small" role="alert">
             {error}
-          </div>
-        )}
-
-        {exito && (
-          <div className="alert alert-success mt-3 py-2 px-3 small" role="status">
-            {exito}
           </div>
         )}
 
@@ -524,7 +453,6 @@ export default function BusquedaPage() {
               documento={seleccionado}
               cargando={cargandoDetalle}
               onCerrar={() => setSeleccionado(null)}
-              onEditar={abrirEditor}
             />
           </div>
         </div>
@@ -535,15 +463,7 @@ export default function BusquedaPage() {
       </main>
 
       {documentoVisor && (
-        <ModalVisorDocumento documento={documentoVisor} onCerrar={cerrarVisor} onEditar={abrirEditor} />
-      )}
-
-      {documentoEditando != null && (
-        <EditarDocumentoModal
-          id={documentoEditando}
-          onClose={cerrarEditor}
-          onSaved={alGuardarDocumento}
-        />
+        <ModalVisorDocumento documento={documentoVisor} onCerrar={cerrarVisor} />
       )}
     </div>
   );
