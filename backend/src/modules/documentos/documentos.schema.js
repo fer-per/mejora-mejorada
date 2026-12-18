@@ -207,6 +207,7 @@ export const esquemaIngestaMasiva = z.object({
     .array(z.unknown())
     .min(1, 'Envíe al menos una fila')
     .max(200, 'No se pueden importar más de 200 filas por lote'),
+  sin_duplicados: z.boolean().optional().default(false),
 });
 
 const esquemaRutaAcervo = z

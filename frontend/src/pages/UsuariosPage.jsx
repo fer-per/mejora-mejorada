@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
 import { IconoBuscar, IconoCerrar, IconoUsuario } from '../components/Iconos.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useEstadoPersistente } from '../hooks/useEstadoPersistente.js';
 import {
   actualizarUsuario,
   cambiarEstadoUsuario,
@@ -17,6 +18,7 @@ const FORMULARIO_VACIO = {
   correo: '',
   nombre_usuario: '',
   contrasena: '',
+  confirmarContrasena: '',
   perfil: 'USUARIO_EXTERNO',
   estado: 'ACTIVO',
 };
@@ -31,9 +33,9 @@ const POR_PAGINA = 15;
 
 export default function UsuariosPage() {
   const { usuario: sesion } = useAuth();
-  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
-  const [entrada, setEntrada] = useState('');
-  const [pagina, setPagina] = useState(1);
+  const [filtros, setFiltros] = useEstadoPersistente('usuarios.filtros', FILTROS_INICIALES);
+  const [entrada, setEntrada] = useEstadoPersistente('usuarios.entrada', '');
+  const [pagina, setPagina] = useEstadoPersistente('usuarios.pagina', 1);
   const [datos, setDatos] = useState({ total: 0, pagina: 1, porPagina: POR_PAGINA, resultados: [] });
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
@@ -41,6 +43,8 @@ export default function UsuariosPage() {
   const [version, setVersion] = useState(0);
   const [formulario, setFormulario] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [cambioContrasena, setCambioContrasena] = useState(null);
+  const [guardandoContrasena, setGuardandoContrasena] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -100,6 +104,7 @@ export default function UsuariosPage() {
       correo: usuario.correo,
       nombre_usuario: usuario.nombreUsuario,
       contrasena: '',
+      confirmarContrasena: '',
       perfil: usuario.perfil,
       estado: usuario.estado,
     });
@@ -108,6 +113,56 @@ export default function UsuariosPage() {
   const cerrarFormulario = () => {
     if (guardando) return;
     setFormulario(null);
+  };
+
+  const abrirCambiarContrasena = (usuario) => {
+    setError('');
+    setExito('');
+    setCambioContrasena({
+      id: usuario.id,
+      nombreUsuario: usuario.nombreUsuario,
+      contrasena: '',
+      confirmarContrasena: '',
+    });
+  };
+
+  const cerrarCambioContrasena = () => {
+    if (guardandoContrasena) return;
+    setError('');
+    setCambioContrasena(null);
+  };
+
+  const guardarContrasena = async (evento) => {
+    evento.preventDefault();
+    setError('');
+    setExito('');
+
+    const nueva = cambioContrasena.contrasena;
+    if (!nueva) {
+      setError('Ingrese la nueva contraseña.');
+      return;
+    }
+    if (nueva.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (nueva !== cambioContrasena.confirmarContrasena) {
+      setError('Las contraseñas no coinciden. Escríbala dos veces igual.');
+      return;
+    }
+
+    setGuardandoContrasena(true);
+    try {
+      await actualizarUsuario(cambioContrasena.id, { contrasena: nueva });
+      setExito(
+        `Se actualizó la contraseña del usuario "${cambioContrasena.nombreUsuario}". Se cerraron sus sesiones activas.`,
+      );
+      setCambioContrasena(null);
+    } catch (errorApi) {
+      setError(errorApi.message);
+    } finally {
+      setGuardandoContrasena(false);
+    }
   };
 
   const guardar = async (evento) => {
@@ -125,11 +180,20 @@ export default function UsuariosPage() {
       estado: formulario.estado,
     };
 
-    if (formulario.contrasena.trim()) {
+    if (!esEdicion) {
+      if (!formulario.contrasena) {
+        setError('La contraseña es obligatoria para un usuario nuevo.');
+        return;
+      }
+      if (formulario.contrasena.length < 8) {
+        setError('La contraseña debe tener al menos 8 caracteres.');
+        return;
+      }
+      if (formulario.contrasena !== formulario.confirmarContrasena) {
+        setError('Las contraseñas no coinciden. Escríbala dos veces igual.');
+        return;
+      }
       cuerpo.contrasena = formulario.contrasena;
-    } else if (!esEdicion) {
-      setError('La contraseña es obligatoria para un usuario nuevo.');
-      return;
     }
 
     setGuardando(true);
@@ -328,13 +392,20 @@ export default function UsuariosPage() {
                         </span>
                       </td>
                       <td className="text-end">
-                        <div className="acciones-usuario">
+                        <div className="acciones-usuario flex-wrap justify-content-end">
                           <button
                             type="button"
                             className="btn btn-sm boton-secundario"
                             onClick={() => abrirEditar(usuario)}
                           >
                             Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm boton-secundario"
+                            onClick={() => abrirCambiarContrasena(usuario)}
+                          >
+                            Cambiar contraseña
                           </button>
                           <button
                             type="button"
@@ -412,6 +483,11 @@ export default function UsuariosPage() {
             </div>
 
             <form onSubmit={guardar}>
+              {error && (
+                <div className="alert alert-danger py-2 px-3 small" role="alert">
+                  {error}
+                </div>
+              )}
               <div className="row g-3">
                 <div className="col-12 col-md-6">
                   <label htmlFor="nombres" className="form-label filtro-label">Nombres</label>
@@ -461,24 +537,49 @@ export default function UsuariosPage() {
                     required
                   />
                 </div>
-                <div className="col-12 col-md-6">
-                  <label htmlFor="contrasena" className="form-label filtro-label">
-                    Contraseña {formulario.id ? '(opcional)' : ''}
-                  </label>
-                  <input
-                    id="contrasena"
-                    type="password"
-                    className="form-control"
-                    value={formulario.contrasena}
-                    onChange={(evento) => setFormulario({ ...formulario, contrasena: evento.target.value })}
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    placeholder="Mínimo 8 caracteres"
-                    required={!formulario.id}
-                  />
-                  <p className="seccion-formulario-ayuda mt-1">Use al menos 8 caracteres.</p>
-                </div>
+                {!formulario.id && (
+                  <>
+                    <div className="col-12 col-md-6">
+                      <label htmlFor="contrasena" className="form-label filtro-label">
+                        Contraseña
+                      </label>
+                      <input
+                        id="contrasena"
+                        type="password"
+                        className="form-control"
+                        value={formulario.contrasena}
+                        onChange={(evento) => setFormulario({ ...formulario, contrasena: evento.target.value })}
+                        minLength={8}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        placeholder="Mínimo 8 caracteres"
+                        required
+                      />
+                      <p className="seccion-formulario-ayuda mt-1">Use al menos 8 caracteres.</p>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <label htmlFor="confirmar-contrasena" className="form-label filtro-label">
+                        Repita la contraseña
+                      </label>
+                      <input
+                        id="confirmar-contrasena"
+                        type="password"
+                        className="form-control"
+                        value={formulario.confirmarContrasena}
+                        onChange={(evento) => setFormulario({
+                          ...formulario,
+                          confirmarContrasena: evento.target.value,
+                        })}
+                        minLength={8}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        placeholder="Escríbala nuevamente"
+                        required
+                      />
+                      <p className="seccion-formulario-ayuda mt-1">Debe coincidir con la contraseña.</p>
+                    </div>
+                  </>
+                )}
                 <div className="col-12 col-md-3">
                   <label htmlFor="perfil" className="form-label filtro-label">Perfil</label>
                   <select
@@ -512,6 +613,111 @@ export default function UsuariosPage() {
                 </button>
                 <button type="submit" className="btn boton-buscar boton-compacto" disabled={guardando}>
                   {guardando ? 'Guardando...' : formulario.id ? 'Guardar cambios' : 'Registrar usuario'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {cambioContrasena && (
+        <div className="modal-fondo" role="presentation" onMouseDown={cerrarCambioContrasena}>
+          <div
+            className="modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-modal-contrasena"
+            onMouseDown={(evento) => evento.stopPropagation()}
+          >
+            <div className="modal-cabecera">
+              <div>
+                <p className="encabezado-etiqueta">Seguridad de la cuenta</p>
+                <h2 id="titulo-modal-contrasena" className="modal-titulo">Cambiar contraseña</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-cerrar"
+                onClick={cerrarCambioContrasena}
+                aria-label="Cerrar"
+              >
+                <IconoCerrar />
+              </button>
+            </div>
+
+            <p className="seccion-formulario-ayuda mb-3">
+              Usuario: <strong>{cambioContrasena.nombreUsuario}</strong>. Escriba la nueva contraseña
+              dos veces. Al guardar se cerrarán sus sesiones activas.
+            </p>
+
+            <form onSubmit={guardarContrasena}>
+              {error && (
+                <div className="alert alert-danger py-2 px-3 small" role="alert">
+                  {error}
+                </div>
+              )}
+              <div className="row g-3">
+                <div className="col-12 col-md-6">
+                  <label htmlFor="nueva-contrasena" className="form-label filtro-label">
+                    Nueva contraseña
+                  </label>
+                  <input
+                    id="nueva-contrasena"
+                    type="password"
+                    className="form-control"
+                    value={cambioContrasena.contrasena}
+                    onChange={(evento) => {
+                      setError('');
+                      setCambioContrasena({ ...cambioContrasena, contrasena: evento.target.value });
+                    }}
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    placeholder="Mínimo 8 caracteres"
+                    required
+                  />
+                  <p className="seccion-formulario-ayuda mt-1">Use al menos 8 caracteres.</p>
+                </div>
+                <div className="col-12 col-md-6">
+                  <label htmlFor="confirmar-nueva-contrasena" className="form-label filtro-label">
+                    Repita la nueva contraseña
+                  </label>
+                  <input
+                    id="confirmar-nueva-contrasena"
+                    type="password"
+                    className="form-control"
+                    value={cambioContrasena.confirmarContrasena}
+                    onChange={(evento) => {
+                      setError('');
+                      setCambioContrasena({
+                        ...cambioContrasena,
+                        confirmarContrasena: evento.target.value,
+                      });
+                    }}
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    placeholder="Escríbala nuevamente"
+                    required
+                  />
+                  <p className="seccion-formulario-ayuda mt-1">Debe coincidir con la contraseña nueva.</p>
+                </div>
+              </div>
+
+              <div className="modal-acciones">
+                <button
+                  type="button"
+                  className="btn boton-secundario"
+                  onClick={cerrarCambioContrasena}
+                  disabled={guardandoContrasena}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn boton-buscar boton-compacto"
+                  disabled={guardandoContrasena}
+                >
+                  {guardandoContrasena ? 'Actualizando...' : 'Cambiar contraseña'}
                 </button>
               </div>
             </form>

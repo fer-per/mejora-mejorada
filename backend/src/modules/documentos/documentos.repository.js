@@ -608,7 +608,7 @@ export async function crearDocumento(datos, archivo) {
   });
 }
 
-export async function crearDocumentosMetadatos(documentos, idUsuario) {
+export async function crearDocumentosMetadatos(documentos, idUsuario, { sinDuplicados = false } = {}) {
   return conTransaccion(async (cliente) => {
     const { rows: fondos } = await cliente.query('SELECT id FROM fondo');
     const fondosValidos = new Set(fondos.map((fondo) => Number(fondo.id)));
@@ -629,23 +629,25 @@ export async function crearDocumentosMetadatos(documentos, idUsuario) {
         continue;
       }
 
-      const clave = claveCache(
-        datos.idFondo,
-        datos.protocolo,
-        datos.anio,
-        datos.registro,
-        datos.folios ?? '',
-        datos.folios == null ? datos.titulo : '',
-      );
-      if (vistos.has(clave)) {
-        resultados.push({ fila, estado: 'omitido', motivo: 'Duplicado en el lote.' });
-        continue;
+      if (!sinDuplicados) {
+        const clave = claveCache(
+          datos.idFondo,
+          datos.protocolo,
+          datos.anio,
+          datos.registro,
+          datos.folios ?? '',
+          datos.folios == null ? datos.titulo : '',
+        );
+        if (vistos.has(clave)) {
+          resultados.push({ fila, estado: 'omitido', motivo: 'Duplicado en el lote.' });
+          continue;
+        }
+        vistos.add(clave);
       }
-      vistos.add(clave);
 
       await cliente.query('SAVEPOINT lote_item');
       try {
-        const duplicado = await buscarDuplicado(cliente, datos);
+        const duplicado = sinDuplicados ? null : await buscarDuplicado(cliente, datos);
         if (duplicado) {
           await cliente.query('ROLLBACK TO SAVEPOINT lote_item');
           await cliente.query('RELEASE SAVEPOINT lote_item');

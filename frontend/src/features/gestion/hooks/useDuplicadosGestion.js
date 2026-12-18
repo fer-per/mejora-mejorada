@@ -3,6 +3,7 @@ import { listarDuplicados } from '../../../services/gestionApi.js';
 
 export function useDuplicadosGestion() {
   const [duplicados, setDuplicados] = useState(null);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
 
@@ -10,6 +11,7 @@ export function useDuplicadosGestion() {
 
   useEffect(() => {
     let activo = true;
+    setCargando(true);
     setError('');
     listarDuplicados()
       .then((respuesta) => {
@@ -17,11 +19,14 @@ export function useDuplicadosGestion() {
       })
       .catch((errorApi) => {
         if (activo) setError(errorApi.message);
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
       });
     return () => {
       activo = false;
     };
   }, [recarga]);
 
-  return { duplicados, error, recargar };
+  return { duplicados, cargando, error, recargar };
 }

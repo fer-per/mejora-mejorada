@@ -20,6 +20,26 @@ export async function buscarSesionActiva(id) {
   return rows[0] ?? null;
 }
 
+export async function buscarSesionActivaDeUsuario(idUsuario) {
+  const { rows } = await consultar(
+    `SELECT id, expira_en, ip, user_agent
+       FROM sesion
+      WHERE id_usuario = $1 AND revocada_en IS NULL AND expira_en > now()
+      ORDER BY fecha_creacion DESC
+      LIMIT 1`,
+    [idUsuario],
+  );
+  return rows[0] ?? null;
+}
+
+export async function revocarSesionesExpiradasDeUsuario(idUsuario) {
+  const { rowCount } = await consultar(
+    'UPDATE sesion SET revocada_en = now() WHERE id_usuario = $1 AND revocada_en IS NULL AND expira_en <= now()',
+    [idUsuario],
+  );
+  return rowCount;
+}
+
 export async function revocarSesion(id) {
   const { rowCount } = await consultar(
     'UPDATE sesion SET revocada_en = now() WHERE id = $1 AND revocada_en IS NULL',

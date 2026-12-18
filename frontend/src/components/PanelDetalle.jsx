@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { IconoCerrar, IconoDocumento, IconoImagen } from './Iconos.jsx';
 import VisorDocumento from './VisorDocumento.jsx';
@@ -22,9 +21,9 @@ export default function PanelDetalle({
   documento,
   cargando,
   onCerrar,
+  onEditar,
   vista = 'completo',
 }) {
-  const navigate = useNavigate();
   const { usuario } = useAuth();
   const puedeEditar = usuario?.role === 'admin' || usuario?.role === 'archivero';
   const esVisor = vista === 'visor';
@@ -89,19 +88,21 @@ export default function PanelDetalle({
     </>
   );
 
+  const accionEditar = puedeEditar && !documento.anulado && (
+    <div className="panel-acciones">
+      <button
+        type="button"
+        className="btn btn-sm boton-secundario"
+        onClick={() => onEditar?.(documento)}
+      >
+        Editar documento
+      </button>
+    </div>
+  );
+
   const seccionVisor = (
     <>
-      {puedeEditar && !documento.anulado && (
-        <div className="panel-acciones">
-          <button
-            type="button"
-            className="btn btn-sm boton-secundario"
-            onClick={() => navigate(`/gestion?documento=${documento.id}`)}
-          >
-            Editar documento
-          </button>
-        </div>
-      )}
+      {accionEditar}
 
       <div className={`panel-imagen ${documento.digitalizado ? 'panel-imagen-visor' : ''}`}>
         {documento.digitalizado ? (
@@ -124,6 +125,8 @@ export default function PanelDetalle({
 
   const seccionDescripcion = (
     <>
+      {esDescripcion && accionEditar}
+
       {esDescripcion ? (
         <div className="datos-grid">{datos}</div>
       ) : (
@@ -170,9 +173,7 @@ export default function PanelDetalle({
       <div className="panel-detalle-cabecera">
         <div>
           <p className="panel-detalle-codigo">{documento.codigo}</p>
-          <h3 className="panel-detalle-titulo">
-            {esDescripcion ? 'Descripción archivística' : documento.titulo}
-          </h3>
+          <h3 className="panel-detalle-titulo">{documento.titulo}</h3>
         </div>
         {mostrarVisor && (
           <button type="button" className="panel-cerrar" onClick={onCerrar} aria-label="Cerrar ficha">

@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
 import TarjetaDocumento from '../components/TarjetaDocumento.jsx';
 import PanelDetalle from '../components/PanelDetalle.jsx';
+import ModalVisorDocumento from '../components/ModalVisorDocumento.jsx';
+import EditarDocumentoModal from '../features/gestion/components/EditarDocumentoModal.jsx';
 import { IconoBuscar, IconoFiltro, IconoLibro } from '../components/Iconos.jsx';
+import { useEstadoPersistente } from '../hooks/useEstadoPersistente.js';
 import {
   buscarSimple,
   buscarAvanzada,
@@ -34,18 +37,81 @@ const CATALOGOS_INICIALES = {
 const POR_PAGINA = 10;
 
 export default function BusquedaPage() {
-  const [modo, setModo] = useState('simple');
-  const [consulta, setConsulta] = useState('');
-  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
-  const [orden, setOrden] = useState('relevancia');
-  const [pagina, setPagina] = useState(1);
+  const [modo, setModo] = useEstadoPersistente('consulta.modo', 'simple');
+  const [consulta, setConsulta] = useEstadoPersistente('consulta.texto', '');
+  const [filtros, setFiltros] = useEstadoPersistente('consulta.filtros', FILTROS_INICIALES);
+  const [orden, setOrden] = useEstadoPersistente('consulta.orden', 'relevancia');
+  const [pagina, setPagina] = useEstadoPersistente('consulta.pagina', 1);
   const [catalogos, setCatalogos] = useState(CATALOGOS_INICIALES);
-  const [resultado, setResultado] = useState(null);
+  const [resultado, setResultado] = useEstadoPersistente('consulta.resultado', null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
-  const [seleccionado, setSeleccionado] = useState(null);
+  const [exito, setExito] = useState('');
+  const [seleccionado, setSeleccionado] = useEstadoPersistente('consulta.seleccionado', null);
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
+  const [documentoVisor, setDocumentoVisor] = useState(null);
+  const [documentoEditando, setDocumentoEditando] = useState(null);
   const detalleRef = useRef(null);
+  const cerrarVisor = useCallback(() => setDocumentoVisor(null), []);
+  const cerrarEditor = useCallback(() => setDocumentoEditando(null), []);
+
+  const abrirEditor = useCallback((documento) => {
+    if (!documento?.id) return;
+    setDocumentoVisor(null);
+    setError('');
+    setExito('');
+    setDocumentoEditando(documento.id);
+  }, []);
+
+  const alGuardarDocumento = useCallback(
+    async (mensaje) => {
+      const id = documentoEditando;
+      if (!id) return;
+      try {
+        const ficha = await obtenerDocumento(id);
+        setSeleccionado((actual) => (actual?.id === ficha.id ? ficha : actual));
+        setResultado((actual) => {
+          if (!actual?.resultados) return actual;
+          let cambio = false;
+          const resultados = actual.resultados.map((documento) => {
+            if (documento.id !== ficha.id) return documento;
+            cambio = true;
+            return {
+              ...documento,
+              titulo: ficha.titulo,
+              tipo: ficha.tipo,
+              tipologia: ficha.tipologia,
+              fondo: ficha.fondo,
+              serie: ficha.serie,
+              subserie: ficha.subserie,
+              escribano: ficha.escribano,
+              idEscribano: ficha.idEscribano,
+              protocolo: ficha.protocolo,
+              registro: ficha.registro,
+              anio: ficha.anio,
+              fecha: ficha.fecha,
+              folios: ficha.folios,
+              conservacion: ficha.conservacion,
+              estadoConservacion: ficha.estadoConservacion,
+              fechaProduccion: ficha.fechaProduccion,
+              formato: ficha.formato,
+              repositorio: ficha.repositorio,
+              relevancia: ficha.relevancia,
+              descriptores: ficha.descriptores,
+              alcance: ficha.alcance,
+              anulado: ficha.anulado,
+            };
+          });
+          return cambio ? { ...actual, resultados } : actual;
+        });
+        setError('');
+        setExito(mensaje ?? 'Documento actualizado.');
+      } catch (errorApi) {
+        setError(errorApi.message);
+      }
+    },
+    [documentoEditando, setResultado, setSeleccionado],
+  );
 
   useEffect(() => {
     let activo = true;
@@ -68,6 +134,7 @@ export default function BusquedaPage() {
 
     setCargando(true);
     setError('');
+    setExito('');
 
     try {
       const datos =
@@ -102,6 +169,7 @@ export default function BusquedaPage() {
     if (nuevoModo === modo) return;
     setModo(nuevoModo);
     setError('');
+    setExito('');
     setResultado(null);
     setSeleccionado(null);
     setPagina(1);
@@ -122,6 +190,10 @@ export default function BusquedaPage() {
     }
   };
 
+  const abrirVisor = (documento) => {
+    if (documento?.digitalizado) setDocumentoVisor(documento);
+  };
+
   const cambiarOrden = (evento) => {
     const nuevoOrden = evento.target.value;
     setOrden(nuevoOrden);
@@ -135,6 +207,7 @@ export default function BusquedaPage() {
     setOrden('relevancia');
     setPagina(1);
     setError('');
+    setExito('');
     setSeleccionado(null);
     setResultado(null);
     setCargando(false);
@@ -345,8 +418,14 @@ export default function BusquedaPage() {
           </div>
         )}
 
-        <div className="row g-4 mt-1 fila-consulta-tres">
-          <div className="col-12 col-xl-4">
+        {exito && (
+          <div className="alert alert-success mt-3 py-2 px-3 small" role="status">
+            {exito}
+          </div>
+        )}
+
+        <div className="row g-4 mt-1 fila-consulta-doble">
+          <div className="col-12 col-xl-6">
             <section className="panel-resultados">
               <div className="resultados-barra">
                 <div>
@@ -400,6 +479,7 @@ export default function BusquedaPage() {
                       documento={documento}
                       activo={seleccionado?.id === documento.id}
                       onSeleccionar={seleccionarDocumento}
+                      onVer={abrirVisor}
                     />
                   ))}
                 </div>
@@ -438,21 +518,13 @@ export default function BusquedaPage() {
             </section>
           </div>
 
-          <div className="col-12 col-xl-4" ref={detalleRef}>
-            <PanelDetalle
-              vista="visor"
-              documento={seleccionado}
-              cargando={cargandoDetalle}
-              onCerrar={() => setSeleccionado(null)}
-            />
-          </div>
-
-          <div className="col-12 col-xl-4">
+          <div className="col-12 col-xl-6" ref={detalleRef}>
             <PanelDetalle
               vista="descripcion"
               documento={seleccionado}
               cargando={cargandoDetalle}
               onCerrar={() => setSeleccionado(null)}
+              onEditar={abrirEditor}
             />
           </div>
         </div>
@@ -461,6 +533,18 @@ export default function BusquedaPage() {
           Piloto SIARC-ARA · Los datos y las imágenes son de demostración · Trazabilidad registrada en auditoría
         </footer>
       </main>
+
+      {documentoVisor && (
+        <ModalVisorDocumento documento={documentoVisor} onCerrar={cerrarVisor} onEditar={abrirEditor} />
+      )}
+
+      {documentoEditando != null && (
+        <EditarDocumentoModal
+          id={documentoEditando}
+          onClose={cerrarEditor}
+          onSaved={alGuardarDocumento}
+        />
+      )}
     </div>
   );
 }

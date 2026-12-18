@@ -346,6 +346,7 @@ export async function crearDocumentosMetadatos(datos, usuario) {
     const resultadosRepositorio = await repositorio.crearDocumentosMetadatos(
       filas,
       usuario.id,
+      { sinDuplicados: datos.sin_duplicados === true },
     );
     resultadosRepositorio.forEach((resultado, indice) => {
       resultadosParciales[posiciones[indice]] = resultado;

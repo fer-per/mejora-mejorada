@@ -33,8 +33,10 @@ export function crearApp() {
           frameSrc: ["'self'", 'blob:'],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],
+          upgradeInsecureRequests: null,
         },
       },
+      strictTransportSecurity: false,
       crossOriginResourcePolicy: { policy: 'same-origin' },
     }),
   );
@@ -65,7 +67,15 @@ export function crearApp() {
 
   const compilacionFrontend = config.rutas.frontend;
   if (fs.existsSync(path.join(compilacionFrontend, 'index.html'))) {
-    app.use(express.static(compilacionFrontend));
+    app.use(
+      express.static(compilacionFrontend, {
+        setHeaders(res, ruta) {
+          if (ruta.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-store');
+          }
+        },
+      }),
+    );
     app.get(/^(?!\/api).*/, (req, res) => {
       res.sendFile(path.join(compilacionFrontend, 'index.html'));
     });

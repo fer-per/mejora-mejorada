@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
 import { IconoCerrar, IconoFiltro, IconoHistorial } from '../components/Iconos.jsx';
 import { listarAuditoria, listarUsuariosAuditoria, obtenerAccionAuditoria } from '../services/api.js';
+import { useEstadoPersistente } from '../hooks/useEstadoPersistente.js';
 
 const FILTROS_INICIALES = { tipoAccion: '', idUsuario: '', desde: '', hasta: '' };
 const POR_PAGINA = 20;
@@ -55,8 +56,8 @@ function nombreUsuario(usuario) {
 }
 
 export default function AuditoriaPage() {
-  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
-  const [pagina, setPagina] = useState(1);
+  const [filtros, setFiltros] = useEstadoPersistente('auditoria.filtros', FILTROS_INICIALES);
+  const [pagina, setPagina] = useEstadoPersistente('auditoria.pagina', 1);
   const [datos, setDatos] = useState({ total: 0, pagina: 1, porPagina: POR_PAGINA, resultados: [] });
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(false);

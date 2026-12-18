@@ -11,6 +11,7 @@ import {
   TIPOS_FUSION,
 } from '../constants.js';
 import { useAvisos } from '../hooks/useAvisos.js';
+import { useEstadoPersistente } from '../../../hooks/useEstadoPersistente.js';
 import { useEstructuraGestion } from '../hooks/useEstructuraGestion.js';
 import { describirEntidad, resumenConteos, valorLegible } from '../utils.js';
 import Avisos from './Avisos.jsx';
@@ -53,9 +54,9 @@ function ListaConteos({ entidad }) {
 }
 
 export default function EstructuraTab({ esAdmin, onCambio, fusionInicial }) {
-  const [tipo, setTipo] = useState('titulos');
-  const [entrada, setEntrada] = useState('');
-  const [q, setQ] = useState('');
+  const [tipo, setTipo] = useEstadoPersistente('gestion.estructura.tipo', 'titulos');
+  const [entrada, setEntrada] = useEstadoPersistente('gestion.estructura.entrada', '');
+  const [q, setQ] = useEstadoPersistente('gestion.estructura.q', '');
   const [modalEstructura, setModalEstructura] = useState(null);
   const [historial, setHistorial] = useState(null);
   const [fusionTipo, setFusionTipo] = useState('protocolos');

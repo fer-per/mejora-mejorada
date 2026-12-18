@@ -150,6 +150,17 @@ export const ESQUEMAS_ESTRUCTURA = {
         contexto.addIssue({ code: z.ZodIssueCode.custom, message: 'Envíe al menos un campo para actualizar' });
       }
     }),
+  interesados: z
+    .object({
+      nombre: z.preprocess(aIndefinido, z.string().trim().min(1).max(200).optional()),
+      documento: textoOpcional(20),
+      version,
+    })
+    .superRefine((datos, contexto) => {
+      if (datos.nombre === undefined && datos.documento === undefined) {
+        contexto.addIssue({ code: z.ZodIssueCode.custom, message: 'Envíe al menos un campo para actualizar' });
+      }
+    }),
 };
 
 export const esquemaFusion = z.object({

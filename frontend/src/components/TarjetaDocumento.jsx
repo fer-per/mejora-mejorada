@@ -1,5 +1,4 @@
-import { IconoDocumento, IconoImagen } from './Iconos.jsx';
-import Miniatura from './Miniatura.jsx';
+import { IconoOjo } from './Iconos.jsx';
 
 const CLASE_CONSERVACION = {
   Bueno: 'conservacion-bueno',
@@ -7,48 +6,50 @@ const CLASE_CONSERVACION = {
   Malo: 'conservacion-deteriorado',
 };
 
-export default function TarjetaDocumento({ documento, activo, onSeleccionar }) {
+export default function TarjetaDocumento({ documento, activo, onSeleccionar, onVer }) {
   return (
-    <button
-      type="button"
-      className={`tarjeta-documento ${activo ? 'activo' : ''}`}
-      onClick={() => onSeleccionar(documento)}
-    >
-      <div className="tarjeta-miniatura">
-        {documento.miniatura_url ? (
-          <Miniatura url={documento.miniatura_url} titulo={documento.titulo} />
-        ) : (
-          <div className="tarjeta-sin-imagen">
-            <IconoImagen size={26} />
-            <span>{documento.digitalizado ? 'Sin vista previa' : 'Sin digitalizar'}</span>
+    <div className={`tarjeta-documento ${activo ? 'activo' : ''}`}>
+      <button
+        type="button"
+        className="tarjeta-contenido"
+        onClick={() => onSeleccionar(documento)}
+        aria-pressed={activo}
+      >
+        <div className="tarjeta-cuerpo">
+          <h3 className="tarjeta-titulo">{documento.titulo}</h3>
+          <p className="tarjeta-meta">
+            {documento.tipo} · {documento.fondo}
+          </p>
+          <p className="tarjeta-meta tarjeta-meta-secundaria">
+            {documento.escribano ? `Escribano: ${documento.escribano}` : documento.serie}
+            {documento.folios ? ` · f. ${documento.folios}` : ''}
+          </p>
+          <div className="tarjeta-etiquetas">
+            {documento.conservacion && (
+              <span className={`etiqueta ${CLASE_CONSERVACION[documento.conservacion] ?? ''}`}>
+                {documento.conservacion}
+              </span>
+            )}
+            <span className="etiqueta etiqueta-formato">{documento.formato}</span>
+            {!documento.digitalizado && <span className="etiqueta etiqueta-alerta">Sin imagen</span>}
           </div>
-        )}
-        <span className="tarjeta-anio">{documento.anio}</span>
-      </div>
+        </div>
+      </button>
 
-      <div className="tarjeta-cuerpo">
-        <div className="tarjeta-codigo">
-          <IconoDocumento size={13} />
-          {documento.codigo}
-        </div>
-        <h3 className="tarjeta-titulo">{documento.titulo}</h3>
-        <p className="tarjeta-meta">
-          {documento.tipo} · {documento.fondo}
-        </p>
-        <p className="tarjeta-meta tarjeta-meta-secundaria">
-          {documento.escribano ? `Escribano: ${documento.escribano}` : documento.serie}
-          {documento.folios ? ` · f. ${documento.folios}` : ''}
-        </p>
-        <div className="tarjeta-etiquetas">
-          {documento.conservacion && (
-            <span className={`etiqueta ${CLASE_CONSERVACION[documento.conservacion] ?? ''}`}>
-              {documento.conservacion}
-            </span>
-          )}
-          <span className="etiqueta etiqueta-formato">{documento.formato}</span>
-          {!documento.digitalizado && <span className="etiqueta etiqueta-alerta">Sin imagen</span>}
-        </div>
-      </div>
-    </button>
+      <button
+        type="button"
+        className="tarjeta-boton-ver"
+        onClick={() => onVer?.(documento)}
+        disabled={!documento.digitalizado}
+        aria-label={
+          documento.digitalizado
+            ? `Ver documento ${documento.titulo}`
+            : `Documento no digitalizado: ${documento.titulo}`
+        }
+        title={documento.digitalizado ? 'Ver documento' : 'Documento no digitalizado'}
+      >
+        <IconoOjo size={18} />
+      </button>
+    </div>
   );
 }

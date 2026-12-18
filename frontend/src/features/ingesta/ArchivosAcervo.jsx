@@ -6,6 +6,7 @@ import {
   validarArchivosAcervo,
   vincularArchivosAcervo,
 } from '../../services/api.js';
+import { useEstadoPersistente } from '../../hooks/useEstadoPersistente.js';
 
 const EXTENSIONES = ['pdf', 'tif', 'tiff'];
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -80,11 +81,17 @@ function seleccionInicial(resultados) {
   return mapa;
 }
 
+const MEMORIA = { persistir: false };
+
 export default function ArchivosAcervo({ onCargado }) {
-  const [resultados, setResultados] = useState([]);
-  const [resumen, setResumen] = useState(RESUMEN_VACIO);
-  const [seleccion, setSeleccion] = useState({});
-  const [archivosLocales, setArchivosLocales] = useState(new Map());
+  const [resultados, setResultados] = useEstadoPersistente('ingesta.acervo.resultados', [], MEMORIA);
+  const [resumen, setResumen] = useEstadoPersistente('ingesta.acervo.resumen', RESUMEN_VACIO, MEMORIA);
+  const [seleccion, setSeleccion] = useEstadoPersistente('ingesta.acervo.seleccion', {}, MEMORIA);
+  const [archivosLocales, setArchivosLocales] = useEstadoPersistente(
+    'ingesta.acervo.archivosLocales',
+    new Map(),
+    MEMORIA,
+  );
   const [cargando, setCargando] = useState(false);
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState('');

@@ -4,6 +4,7 @@ import {
   revertirOperacionGestion,
 } from '../../../services/gestionApi.js';
 import { useAvisos } from '../hooks/useAvisos.js';
+import { useEstadoPersistente } from '../../../hooks/useEstadoPersistente.js';
 import { useOperacionesGestion } from '../hooks/useOperacionesGestion.js';
 import { formatearFechaHora } from '../utils.js';
 import Avisos from './Avisos.jsx';
@@ -22,8 +23,8 @@ const TIPOS_OPERACION = [
 const SIN_REVERSION = new Set(['REVERSION_FUSION', 'REEMPLAZO_ARCHIVO']);
 
 export default function OperacionesTab({ onCambio }) {
-  const [tipoOperacion, setTipoOperacion] = useState('');
-  const [pagina, setPagina] = useState(1);
+  const [tipoOperacion, setTipoOperacion] = useEstadoPersistente('gestion.operaciones.tipo', '');
+  const [pagina, setPagina] = useEstadoPersistente('gestion.operaciones.pagina', 1);
   const [detalle, setDetalle] = useState(null);
   const avisos = useAvisos();
 

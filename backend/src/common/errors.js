@@ -19,6 +19,12 @@ export const errores = {
       403,
       'CUENTA_BLOQUEADA',
     ),
+  sesionActiva: () =>
+    new AppError(
+      'Este usuario ya tiene una sesión activa en otro dispositivo. Cierre sesión allí o espere a que expire para volver a ingresar.',
+      409,
+      'SESION_ACTIVA',
+    ),
   tokenInvalido: () =>
     new AppError('Sesión no válida o expirada. Inicie sesión nuevamente.', 401, 'TOKEN_INVALIDO'),
   perfilNoAutorizado: () =>

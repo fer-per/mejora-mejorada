@@ -1,6 +1,6 @@
 import { manejar } from '../../common/async-handler.js';
 import { config } from '../../config/env.js';
-import { NOMBRE_COOKIE_SESION, opcionesCookie } from './sesion-cookie.js';
+import { NOMBRE_COOKIE_SESION, esConexionSegura, opcionesCookie } from './sesion-cookie.js';
 import * as servicio from './auth.service.js';
 
 export const iniciarSesion = manejar(async (req, res) => {
@@ -11,7 +11,7 @@ export const iniciarSesion = manejar(async (req, res) => {
   });
 
   res.cookie(NOMBRE_COOKIE_SESION, resultado.token, {
-    ...opcionesCookie(config.esProduccion),
+    ...opcionesCookie(esConexionSegura(req)),
     maxAge: Math.max(0, resultado.expiracion.getTime() - Date.now()),
   });
 
@@ -28,7 +28,7 @@ export const cerrarSesion = manejar(async (req, res) => {
     sesionId: req.sesionId,
     ip: req.ip,
   });
-  res.clearCookie(NOMBRE_COOKIE_SESION, opcionesCookie(config.esProduccion));
+  res.clearCookie(NOMBRE_COOKIE_SESION, opcionesCookie(esConexionSegura(req)));
   res.json(resultado);
 });
 

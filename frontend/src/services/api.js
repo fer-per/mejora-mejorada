@@ -1,4 +1,5 @@
 import { normalizarFicha, normalizarResultado } from './normalizadores.js';
+import { limpiarEstadoPersistente } from '../utils/estadoPersistente.js';
 
 const CLAVE_USUARIO = 'siarc_ara_piloto_usuario';
 const CLAVE_TOKEN_LEGADO = 'siarc_ara_piloto_token';
@@ -27,6 +28,7 @@ export function leerUsuario() {
 export function limpiarSesion() {
   localStorage.removeItem(CLAVE_TOKEN_LEGADO);
   localStorage.removeItem(CLAVE_USUARIO);
+  limpiarEstadoPersistente();
 }
 
 function normalizarUsuario(usuario) {

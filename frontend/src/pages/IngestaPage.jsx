@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import BarraNavegacion from '../components/BarraNavegacion.jsx';
 import { IconoCerrar, IconoDocumento, IconoSubir } from '../components/Iconos.jsx';
 import IngestaMasiva from '../features/ingesta/IngestaMasiva.jsx';
-import ArchivosAcervo from '../features/ingesta/ArchivosAcervo.jsx';
 import { crearDocumento, obtenerCatalogos } from '../services/api.js';
+import { useEstadoPersistente } from '../hooks/useEstadoPersistente.js';
 
 const FORMULARIO_VACIO = {
   id_fondo: '',
@@ -30,16 +30,21 @@ const MAX_BYTES = 60 * 1024 * 1024;
 const EXTENSIONES = ['pdf', 'tif', 'tiff'];
 
 export default function IngestaPage() {
-  const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
-  const [interesados, setInteresados] = useState([]);
-  const [archivo, setArchivo] = useState(null);
+  const [formulario, setFormulario] = useEstadoPersistente('ingesta.formulario', FORMULARIO_VACIO);
+  const [interesados, setInteresados] = useEstadoPersistente('ingesta.interesados', []);
+  const [archivo, setArchivo] = useEstadoPersistente('ingesta.archivo', null, { persistir: false });
   const [catalogos, setCatalogos] = useState({ fondos: [], series: [], tipologias: [] });
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [vista, setVista] = useState('individual');
+  const [vistaGuardada, setVista] = useEstadoPersistente('ingesta.vista', 'individual');
+  const vista = vistaGuardada === 'masiva' ? 'masiva' : 'individual';
   const [versionCatalogos, setVersionCatalogos] = useState(0);
   const archivoRef = useRef(null);
+
+  useEffect(() => {
+    if (vista !== vistaGuardada) setVista(vista);
+  }, [vista, vistaGuardada, setVista]);
 
   useEffect(() => {
     let activo = true;
@@ -203,15 +208,6 @@ export default function IngestaPage() {
             onClick={() => setVista('masiva')}
           >
             Carga masiva (Excel + carpeta)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={vista === 'archivos'}
-            className={`tab-busqueda ${vista === 'archivos' ? 'activo' : ''}`}
-            onClick={() => setVista('archivos')}
-          >
-            Archivos del acervo
           </button>
         </div>
 
@@ -432,13 +428,11 @@ export default function IngestaPage() {
           </div>
             </form>
           </>
-        ) : vista === 'masiva' ? (
+        ) : (
           <IngestaMasiva
             catalogos={catalogos}
             onCargado={() => setVersionCatalogos((valor) => valor + 1)}
           />
-        ) : (
-          <ArchivosAcervo onCargado={() => setVersionCatalogos((valor) => valor + 1)} />
         )}
 
         <footer className="pie-piloto">

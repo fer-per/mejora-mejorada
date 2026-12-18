@@ -15,7 +15,6 @@ import { obtenerDashboard } from '../features/dashboard/api.js';
 import {
   BarraConservacion,
   BarrasHorizontales,
-  GraficoArea,
   GraficoBarras,
   GraficoDonut,
 } from '../features/dashboard/components/Graficos.jsx';
@@ -336,14 +335,9 @@ export default function InicioPage() {
                 <BarraConservacion datos={distribuciones.porConservacion} />
               </Tarjeta>
 
-              <Tarjeta titulo="Ingresos de los últimos 12 meses" className="dash-card-ancho">
-                <GraficoArea datos={distribuciones.ingresosPorMes} />
-              </Tarjeta>
-
               <Tarjeta
                 titulo="Fondos documentales"
                 extra="Top por documentos"
-                className="dash-card-medio"
               >
                 <BarrasHorizontales
                   datos={distribuciones.porFondo}

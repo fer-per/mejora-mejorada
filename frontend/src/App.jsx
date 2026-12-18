@@ -24,14 +24,13 @@ function RutaPorPerfil({ perfiles, children }) {
 function RutaInicio() {
   const { usuario } = useAuth();
   if (!usuario) return <Navigate to="/login" replace />;
-  if (usuario.role === 'viewer') return <Navigate to="/busqueda" replace />;
   return <InicioPage />;
 }
 
 function Inicio() {
   const { usuario } = useAuth();
   if (!usuario) return <Navigate to="/login" replace />;
-  return <Navigate to={usuario.role === 'viewer' ? '/busqueda' : '/inicio'} replace />;
+  return <Navigate to="/inicio" replace />;
 }
 
 export default function App() {

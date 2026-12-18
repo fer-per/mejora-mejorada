@@ -1,12 +1,16 @@
 export const NOMBRE_COOKIE_SESION = 'siarc_sesion';
 
-export function opcionesCookie(esProduccion) {
+export function opcionesCookie(seguro) {
   return {
     httpOnly: true,
-    secure: esProduccion,
+    secure: seguro,
     sameSite: 'strict',
     path: '/',
   };
+}
+
+export function esConexionSegura(req) {
+  return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
 }
 
 export function leerCookie(req, nombre) {

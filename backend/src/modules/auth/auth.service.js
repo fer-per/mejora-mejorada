@@ -5,7 +5,12 @@ import { consultar } from '../../config/database.js';
 import { config } from '../../config/env.js';
 import { errores } from '../../common/errors.js';
 import { registrarAccion } from '../auditoria/auditoria.repository.js';
-import { crearSesion, revocarSesion } from './sesiones.repository.js';
+import {
+  buscarSesionActivaDeUsuario,
+  crearSesion,
+  revocarSesion,
+  revocarSesionesExpiradasDeUsuario,
+} from './sesiones.repository.js';
 
 const HASH_FANTASMA = bcrypt.hashSync('fantasma-siarc-ara', 10);
 
@@ -97,6 +102,17 @@ export async function iniciarSesion({ usuario, contrasena, ip, userAgent }) {
       WHERE id = $1`,
     [cuenta.id],
   );
+
+  await revocarSesionesExpiradasDeUsuario(cuenta.id);
+  const sesionEnUso = await buscarSesionActivaDeUsuario(cuenta.id);
+  if (sesionEnUso) {
+    await registrarAccion({
+      idUsuario: cuenta.id,
+      tipoAccion: 'INICIO_SESION_RECHAZADO',
+      descripcion: `"${cuenta.nombre_usuario}" intentó iniciar sesión con una sesión ya activa desde ${ip}.`,
+    });
+    throw errores.sesionActiva();
+  }
 
   const usuarioDto = construirUsuario(cuenta);
   const idSesion = crypto.randomUUID();

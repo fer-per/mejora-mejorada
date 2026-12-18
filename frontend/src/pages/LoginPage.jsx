@@ -23,7 +23,7 @@ export default function LoginPage() {
   const [enviando, setEnviando] = useState(false);
 
   if (usuario) {
-    return <Navigate to={usuario.role === 'viewer' ? '/busqueda' : '/inicio'} replace />;
+    return <Navigate to="/inicio" replace />;
   }
 
   const enviar = async (evento) => {
@@ -31,8 +31,8 @@ export default function LoginPage() {
     setError('');
     setEnviando(true);
     try {
-      const sesion = await iniciarSesion(nombreUsuario.trim(), contrasena);
-      navegar(sesion?.role === 'viewer' ? '/busqueda' : '/inicio', { replace: true });
+      await iniciarSesion(nombreUsuario.trim(), contrasena);
+      navegar('/inicio', { replace: true });
     } catch (errorApi) {
       setError(errorApi.message);
     } finally {

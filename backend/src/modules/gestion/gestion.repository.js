@@ -51,6 +51,7 @@ const COLUMNAS_ESTRUCTURA = {
   anios: { id_protocolo: 'id_protocolo', anio: 'anio' },
   registros: { id_anio_protocolo: 'id_anio_protocolo', numero: 'numero' },
   titulos: { id_registro: 'id_registro', nombre: 'nombre', mes: 'mes' },
+  interesados: { nombre: 'nombre', documento: 'documento' },
 };
 
 function estable(valor) {

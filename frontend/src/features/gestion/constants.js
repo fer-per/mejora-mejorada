@@ -1,8 +1,7 @@
 export const SECCIONES = [
   { id: 'documentos', etiqueta: 'Documentos' },
-  { id: 'estructura', etiqueta: 'Jerarquía' },
-  { id: 'operaciones', etiqueta: 'Historial' },
   { id: 'duplicados', etiqueta: 'Duplicados' },
+  { id: 'operaciones', etiqueta: 'Historial' },
 ];
 
 export const TIPOS_ESTRUCTURA = [

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { IconoDescargar, IconoDocumento, IconoSubir } from '../../components/Iconos.jsx';
 import {
   crearDocumento,
@@ -6,7 +6,6 @@ import {
   validarArchivosAcervo,
 } from '../../services/api.js';
 import {
-  archivoCoincidente,
   camposParaEnvio,
   claveArchivo,
   descargarPlantilla,
@@ -14,6 +13,7 @@ import {
   validarFila,
 } from './excel.js';
 import { asignarArchivosDesdeCarpeta } from './rutasAcervo.js';
+import { useEstadoPersistente } from '../../hooks/useEstadoPersistente.js';
 
 const EXTENSIONES = ['pdf', 'tif', 'tiff'];
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -32,23 +32,6 @@ function combinarArchivos(actuales, nuevos) {
   return [...mapa.values()].sort((a, b) => claveArchivo(a).localeCompare(claveArchivo(b)));
 }
 
-function archivosSueltos(archivos) {
-  return archivos.filter((archivo) => !archivo.webkitRelativePath);
-}
-
-function filasConArchivosSueltos(filas, archivos) {
-  const sueltos = archivosSueltos(archivos);
-  if (!sueltos.length) return filas;
-  return filas.map((fila) => ({
-    ...fila,
-    archivoAsignado: archivoCoincidente(fila.datos, sueltos, fila.numeroFila),
-    rutaEstado: '',
-    rutaMensaje: '',
-    rutaComparada: '',
-    rutaCandidatos: [],
-  }));
-}
-
 function filaParaApi(fila) {
   const envio = { fila: fila.numeroFila, ...camposParaEnvio(fila) };
   const limpio = { fila: fila.numeroFila };
@@ -63,43 +46,28 @@ function filaParaApi(fila) {
   return limpio;
 }
 
+const MEMORIA = { persistir: false };
+
 export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado }) {
-  const [filas, setFilas] = useState([]);
-  const [archivos, setArchivos] = useState([]);
-  const [nombreExcel, setNombreExcel] = useState('');
+  const [filas, setFilas] = useEstadoPersistente('ingesta.masiva.filas', [], MEMORIA);
+  const [archivos, setArchivos] = useEstadoPersistente('ingesta.masiva.archivos', [], MEMORIA);
+  const [nombreExcel, setNombreExcel] = useEstadoPersistente('ingesta.masiva.nombreExcel', '', MEMORIA);
   const [cargandoExcel, setCargandoExcel] = useState(false);
   const [importando, setImportando] = useState(false);
   const [progreso, setProgreso] = useState({ actual: 0, total: 0 });
-  const [pagina, setPagina] = useState(1);
+  const [pagina, setPagina] = useEstadoPersistente('ingesta.masiva.pagina', 1, MEMORIA);
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
-  const [resultados, setResultados] = useState(null);
-  const [analisisCarpeta, setAnalisisCarpeta] = useState(null);
+  const [resultados, setResultados] = useEstadoPersistente('ingesta.masiva.resultados', null, MEMORIA);
+  const [analisisCarpeta, setAnalisisCarpeta] = useEstadoPersistente(
+    'ingesta.masiva.analisisCarpeta',
+    null,
+    MEMORIA,
+  );
   const [analizandoCarpeta, setAnalizandoCarpeta] = useState(false);
   const [validandoRutas, setValidandoRutas] = useState(false);
   const excelRef = useRef(null);
-  const archivosRef = useRef(null);
   const carpetaRef = useRef(null);
-
-  useEffect(() => {
-    const sueltos = archivosSueltos(archivos);
-    if (!sueltos.length || !filas.length) return;
-
-    setFilas((actuales) => {
-      let cambio = false;
-      const siguientes = actuales.map((fila) => {
-        if (fila.rutaEstado) return fila;
-        if (fila.archivoAsignado && sueltos.some((archivo) => claveArchivo(archivo) === fila.archivoAsignado)) {
-          return fila;
-        }
-        const asignado = archivoCoincidente(fila.datos, sueltos, fila.numeroFila);
-        if (asignado === fila.archivoAsignado) return fila;
-        cambio = true;
-        return { ...fila, archivoAsignado: asignado };
-      });
-      return cambio ? siguientes : actuales;
-    });
-  }, [archivos, filas.length]);
 
   const filasValidadas = useMemo(() => {
     const hayCarpeta = archivos.some((archivo) => archivo.webkitRelativePath);
@@ -199,7 +167,7 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
   const compararConCarpeta = async (filasBase, listaArchivos) => {
     const carpeta = listaArchivos.filter((archivo) => archivo.webkitRelativePath);
     if (!carpeta.length) {
-      setFilas(filasConArchivosSueltos(filasBase, listaArchivos));
+      setFilas(filasBase);
       setAnalisisCarpeta(null);
       return;
     }
@@ -244,29 +212,6 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
     } finally {
       setCargandoExcel(false);
     }
-  };
-
-  const seleccionarArchivos = (evento) => {
-    const seleccionados = Array.from(evento.target.files ?? []);
-    setError('');
-
-    const validos = [];
-    const rechazados = [];
-    for (const archivo of seleccionados) {
-      if (!EXTENSIONES.includes(extensionDe(archivo.name))) {
-        rechazados.push(`${archivo.name} (formato no permitido)`);
-      } else if (archivo.size > MAX_BYTES) {
-        rechazados.push(`${archivo.name} (supera 50 MB)`);
-      } else {
-        validos.push(archivo);
-      }
-    }
-
-    if (validos.length) setArchivos((actuales) => combinarArchivos(actuales, validos));
-    if (rechazados.length) {
-      setError(`No se agregaron: ${rechazados.join('; ')}.`);
-    }
-    evento.target.value = '';
   };
 
   const seleccionarCarpeta = async (evento) => {
@@ -349,7 +294,6 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
     setProgreso({ actual: 0, total: 0 });
     setPagina(1);
     if (excelRef.current) excelRef.current.value = '';
-    if (archivosRef.current) archivosRef.current.value = '';
     if (carpetaRef.current) carpetaRef.current.value = '';
   };
 
@@ -445,7 +389,6 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
     setAnalisisCarpeta(null);
     setPagina(1);
     if (excelRef.current) excelRef.current.value = '';
-    if (archivosRef.current) archivosRef.current.value = '';
     if (carpetaRef.current) carpetaRef.current.value = '';
 
     if (creados) {
@@ -542,11 +485,11 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
         <div className="seccion-formulario">
           <h2 className="seccion-formulario-titulo">2. Excel y encarpetado de 11 niveles</h2>
           <p className="seccion-formulario-ayuda">
-            Seleccione la carpeta ra?z del acervo y el Excel. El sistema comparar? a?o, protocolo,
-            registro, t?tulo, mes e interesados, y propondr? el PDF que corresponde a cada fila.
+            Seleccione la carpeta raíz del acervo y el Excel. El sistema comparará año, protocolo,
+            registro, título, mes e interesados, y propondrá el PDF que corresponde a cada fila.
           </p>
           <div className="row g-3">
-            <div className="col-12 col-lg-4">
+            <div className="col-12 col-lg-6">
               <label htmlFor="excel-masivo" className="zona-archivo">
                 <IconoDocumento size={26} />
                 <span className="zona-archivo-titulo">
@@ -566,16 +509,16 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
                 />
               </label>
             </div>
-            <div className="col-12 col-lg-4">
+            <div className="col-12 col-lg-6">
               <label htmlFor="carpeta-acervo" className="zona-archivo">
                 <IconoSubir size={26} />
                 <span className="zona-archivo-titulo">
                   {cantidadCarpeta
                     ? `${cantidadCarpeta} archivo(s) en la carpeta`
-                    : 'Seleccione la carpeta ra?z del acervo'}
+                    : 'Seleccione la carpeta raíz del acervo'}
                 </span>
                 <span className="zona-archivo-ayuda">
-                  Ra?z + siglo + fondo + escribano + a?o + protocolo + registro + tipolog?a + mes + interesado + PDF
+                  Raíz + siglo + fondo + escribano + año + protocolo + registro + tipología + mes + interesado + PDF
                 </span>
                 <input
                   id="carpeta-acervo"
@@ -587,29 +530,6 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
                   onChange={seleccionarCarpeta}
                   className="zona-archivo-input"
                   disabled={importando || analizandoCarpeta || validandoRutas}
-                />
-              </label>
-            </div>
-            <div className="col-12 col-lg-4">
-              <label htmlFor="archivos-masivos" className="zona-archivo">
-                <IconoSubir size={26} />
-                <span className="zona-archivo-titulo">
-                  {archivos.length
-                    ? `${archivos.length} archivo(s) disponible(s)`
-                    : 'Agregar archivos sueltos (opcional)'}
-                </span>
-                <span className="zona-archivo-ayuda">
-                  ?til solo si no seleccion? la carpeta completa. M?ximo 50 MB por archivo.
-                </span>
-                <input
-                  id="archivos-masivos"
-                  ref={archivosRef}
-                  type="file"
-                  accept=".pdf,.tif,.tiff,application/pdf,image/tiff"
-                  multiple
-                  onChange={seleccionarArchivos}
-                  className="zona-archivo-input"
-                  disabled={importando || analizandoCarpeta}
                 />
               </label>
             </div>
@@ -642,7 +562,7 @@ export default function IngestaMasiva({ catalogos = { fondos: [] }, onCargado })
                 </div>
               ))}
               {archivos.length > 8 && (
-                <div className="small text-muted">... y {archivos.length - 8} archivo(s) m?s.</div>
+                <div className="small text-muted">... y {archivos.length - 8} archivo(s) más.</div>
               )}
             </div>
           )}

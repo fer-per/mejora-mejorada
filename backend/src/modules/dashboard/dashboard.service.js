@@ -130,6 +130,14 @@ export async function obtenerDashboard(usuario) {
     })),
   };
 
+  if (usuario?.perfil === PERFILES.USUARIO_EXTERNO) {
+    return {
+      generadoEn: detalle.generadoEn,
+      acervo: detalle.acervo,
+      distribuciones: detalle.distribuciones,
+    };
+  }
+
   if (!esAdmin) {
     return detalle;
   }

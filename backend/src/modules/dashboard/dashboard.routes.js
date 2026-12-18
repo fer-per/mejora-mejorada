@@ -6,7 +6,10 @@ import * as servicio from './dashboard.service.js';
 
 const router = Router();
 
-router.use(autenticar, autorizar(PERFILES.ADMINISTRADOR, PERFILES.ARCHIVISTA));
+router.use(
+  autenticar,
+  autorizar(PERFILES.ADMINISTRADOR, PERFILES.ARCHIVISTA, PERFILES.USUARIO_EXTERNO),
+);
 
 router.get(
   '/',

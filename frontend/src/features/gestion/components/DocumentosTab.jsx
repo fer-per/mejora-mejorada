@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEstadoPersistente } from '../../../hooks/useEstadoPersistente.js';
 import {
   IconoBuscar,
   IconoDocumento,
@@ -29,16 +30,19 @@ export default function DocumentosTab({
   documentoInicial = null,
   onCerrarDocumento,
 }) {
-  const [entrada, setEntrada] = useState('');
-  const [filtros, setFiltros] = useState(FILTROS_DOCUMENTOS_INICIALES);
+  const [entrada, setEntrada] = useEstadoPersistente('gestion.documentos.entrada', '');
+  const [filtros, setFiltros] = useEstadoPersistente(
+    'gestion.documentos.filtros',
+    FILTROS_DOCUMENTOS_INICIALES,
+  );
   const [catalogos, setCatalogos] = useState({
     fondos: [],
     series: [],
     tipologias: [],
     conservaciones: [],
   });
-  const [pagina, setPagina] = useState(1);
-  const [seleccion, setSeleccion] = useState([]);
+  const [pagina, setPagina] = useEstadoPersistente('gestion.documentos.pagina', 1);
+  const [seleccion, setSeleccion] = useEstadoPersistente('gestion.documentos.seleccion', []);
   const [documentoEditando, setDocumentoEditando] = useState(() => documentoInicial);
   const [historial, setHistorial] = useState(null);
   const [idsMasiva, setIdsMasiva] = useState(null);
@@ -73,9 +77,13 @@ export default function DocumentosTab({
     };
   }, []);
 
+  const controlSeleccion = useRef({ filtros, pagina });
   useEffect(() => {
+    const previo = controlSeleccion.current;
+    if (previo.filtros === filtros && previo.pagina === pagina) return;
+    controlSeleccion.current = { filtros, pagina };
     setSeleccion([]);
-  }, [pagina, filtros]);
+  }, [pagina, filtros, setSeleccion]);
 
   const totalPaginas = paginasTotales(datos, POR_PAGINA);
   const idsPagina = useMemo(() => datos.resultados.map((documento) => documento.id), [datos.resultados]);

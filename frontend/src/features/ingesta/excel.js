@@ -543,7 +543,7 @@ export function validarFila(fila, catalogos, archivos, { exigirArchivo = false }
   const archivo = archivos.find((item) => claveArchivo(item) === fila.archivoAsignado) ?? null;
   if (exigirArchivo && !archivo) errores.push('Seleccione el archivo digital de esta fila.');
   if (!exigirArchivo && fila.archivoAsignado && !archivo) {
-    errores.push('El archivo asignado no est? disponible en la carpeta seleccionada.');
+    errores.push('El archivo asignado no está disponible en la carpeta seleccionada.');
   }
 
   return {
